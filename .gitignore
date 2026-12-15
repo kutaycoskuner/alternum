@@ -78,3 +78,12 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Qt Creator and personal CMake settings
+CMakeLists.txt.user*
+.qtcreator/
+CMakeUserPresets.json
+
+# Python
+__pycache__/
+.venv/

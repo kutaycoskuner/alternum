@@ -1,0 +1,14 @@
+# -----------------------------------------------------------------------------------------
+#   author          : Kutay Coskuner
+#   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
+#   last update     : 2026-12-14
+#   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+#                     Check outputs before relying on them.
+# -----------------------------------------------------------------------------------------
+# tests/CMakeLists.txt -- unit tests, run by ctest.
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+
+qt_add_executable(test_image_loader test_image_loader.cpp)
+target_link_libraries(test_image_loader PRIVATE alternum_core Qt6::Test alternum_warnings)
+add_test(NAME image_loader COMMAND test_image_loader)
