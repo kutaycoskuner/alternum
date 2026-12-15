@@ -12,6 +12,10 @@ on:
   pull_request:
   workflow_dispatch:      # the "Run workflow" button on GitHub
 
+# The run's token may only read the code; nothing here writes to the repository.
+permissions:
+  contents: read
+
 jobs:
   windows:
     name: Windows (MSYS2 CLANG64)
@@ -24,11 +28,19 @@ jobs:
       # repository and can't fetch a 64-character id ("couldn't find remote ref"), so clone
       # instead: a clone takes the id format from GitHub. Runs before MSYS2 is set up, with
       # the runner's own Git.
+      # The repository is private, so Git logs in with the run's own token, sent as a header
+      # for each command: it never appears in the URL, the log or the clone's config.
       - name: Get the code
         shell: pwsh
+        env:
+          TOKEN: ${{ github.token }}
         run: |
-          git clone --no-checkout --depth 1 "https://github.com/${{ github.repository }}.git" .
-          git fetch --depth 1 origin ${{ github.sha }}
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true  # stop at the first failing git
+          $login = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:TOKEN"))
+          $auth = "http.extraheader=AUTHORIZATION: basic $login"
+          git -c $auth clone --no-checkout --depth 1 "https://github.com/${{ github.repository }}.git" .
+          git -c $auth fetch --depth 1 origin ${{ github.sha }}
           git checkout --detach ${{ github.sha }}
           git rev-parse --show-object-format
 
