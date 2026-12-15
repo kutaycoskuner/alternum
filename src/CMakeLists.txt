@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------------------
 #   author          : Kutay Coskuner
 #   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-#   last update     : 2026-12-14
+#   last update     : 2026-12-15
 #   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 #                     Check outputs before relying on them.
 # -----------------------------------------------------------------------------------------
@@ -9,6 +9,10 @@
 
 # Separate from the app so the tests can link it without any window code.
 add_library(alternum_core STATIC
+    core/folder_images.cpp
+    core/folder_images.h
+    core/release_info.cpp
+    core/release_info.h
     core/image_loader.cpp
     core/image_loader.h)
 target_include_directories(alternum_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -21,9 +25,34 @@ qt_add_executable(alternum
     ui/image_view.cpp
     ui/image_view.h
     ui/main_window.cpp
-    ui/main_window.h)
-target_compile_definitions(alternum PRIVATE ALTERNUM_VERSION="${PROJECT_VERSION}")
-target_link_libraries(alternum PRIVATE alternum_core Qt6::Widgets alternum_warnings)
+    ui/main_window.h
+    ui/about_dialog.cpp
+    ui/about_dialog.h
+    ui/theme.cpp
+    ui/theme.h
+    ui/title_bar.cpp
+    ui/title_bar.h
+    ui/update_checker.cpp
+    ui/update_checker.h)
+# Icons and stylesheet compiled into the exe; BASE turns resources/icons/app.svg into
+# ":/icons/app.svg".
+set(ASSETS ${PROJECT_SOURCE_DIR}/resources)
+qt_add_resources(alternum "assets"
+    PREFIX "/"
+    BASE ${ASSETS}
+    FILES
+        ${ASSETS}/icons/app.svg
+        ${ASSETS}/icons/chevron-left.svg
+        ${ASSETS}/icons/chevron-right.svg
+        ${ASSETS}/icons/close.svg
+        ${ASSETS}/icons/maximize.svg
+        ${ASSETS}/icons/minimize.svg
+        ${ASSETS}/icons/restore.svg
+        ${ASSETS}/styles/dark.qss)
+target_compile_definitions(alternum PRIVATE
+    ALTERNUM_VERSION="${PROJECT_VERSION}"
+    ALTERNUM_REPOSITORY="${ALTERNUM_REPOSITORY}")
+target_link_libraries(alternum PRIVATE alternum_core Qt6::Widgets Qt6::Network alternum_warnings)
 set_target_properties(alternum PROPERTIES
     WIN32_EXECUTABLE ON
     MACOSX_BUNDLE ON)

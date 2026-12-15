@@ -1,0 +1,167 @@
+/* -------------------------------------------------------------------------------------- */
+/*   author          : Kutay Coskuner                                                     */
+/*   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)                                  */
+/*   last update     : 2026-12-15                                                         */
+/*   disclaimer      : Provided as is, without warranty of any kind; use at your own risk. */
+/*                     Check outputs before relying on them.                              */
+/* -------------------------------------------------------------------------------------- */
+/*
+   dark.qss -- the app's look: every colour lives here, taken from immersion's dark scheme.
+     background #121212, raised #161616, hover #202020, line #2c2c2c
+     text #ebf4f1, dimmed text #8a8f8e, accent #06b4ba
+   Loaded by src/ui/theme.cpp. Sizes and layout stay in the code.
+*/
+
+QWidget {
+    background-color: #121212;
+    color: #ebf4f1;
+}
+
+/* ---------- title bar ---------- */
+
+#TitleBar QLabel#TitleText {
+    color: #8a8f8e;
+}
+
+#TitleBar QToolButton {
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+}
+
+#TitleBar QToolButton:hover {
+    background: #202020;
+}
+
+#TitleBar QToolButton#CloseButton:hover {
+    background: #e81123;
+}
+
+/* ---------- previous / next arrows over the image ---------- */
+
+QToolButton#NavButton {
+    background: rgba(18, 18, 18, 0.55);
+    border: 1px solid #2c2c2c;
+    border-radius: 3px;
+}
+
+QToolButton#NavButton:hover {
+    background: rgba(32, 32, 32, 0.9);
+    border-color: #06b4ba;
+}
+
+/* ---------- about dialog ---------- */
+
+QLabel#AboutName {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+QLabel#AboutDetails,
+QLabel#UpdateStatus {
+    color: #8a8f8e;
+}
+
+QPushButton#DownloadButton {
+    color: #06b4ba;
+    border-color: #06b4ba;
+}
+
+/* ---------- menus ---------- */
+
+QMenuBar {
+    background: transparent;
+}
+
+QMenuBar::item {
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: transparent;
+}
+
+QMenuBar::item:selected,
+QMenuBar::item:pressed {
+    background: #202020;
+}
+
+QMenu {
+    background: #161616;
+    border: 1px solid #2c2c2c;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 5px 28px 5px 20px;
+    border-radius: 4px;
+}
+
+QMenu::item:selected {
+    background: rgba(6, 180, 186, 0.28);
+}
+
+QMenu::item:disabled {
+    color: #5c605f;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: #2c2c2c;
+    margin: 4px 8px;
+}
+
+/* ---------- scrollbars: thin, no arrows ---------- */
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+    margin: 0;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 8px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical,
+QScrollBar::handle:horizontal {
+    background: rgba(235, 244, 241, 0.18);
+    border-radius: 4px;
+}
+
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+
+QScrollBar::handle:hover {
+    background: rgba(235, 244, 241, 0.32);
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0;
+    height: 0;
+}
+
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: none;
+}
+
+/* ---------- dialogs, buttons, tooltips ---------- */
+
+QPushButton {
+    background: #202020;
+    border: 1px solid #2c2c2c;
+    border-radius: 3px;
+    padding: 5px 16px;
+}
+
+QPushButton:hover,
+QPushButton:default {
+    border-color: #06b4ba;
+}
+
+QToolTip {
+    background: #161616;
+    color: #ebf4f1;
+    border: 1px solid #2c2c2c;
+    padding: 4px;
+}

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-14
+//   last update     : 2026-12-15
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -19,6 +19,11 @@ LoadResult loadImage(const QString &path)
     reader.setDecideFormatFromContent(true);
 
     LoadResult result;
+    // Asked before read(), which moves the reader past the first frame.
+    if (reader.supportsAnimation()) {
+        result.frameCount = reader.imageCount();
+        result.animated = result.frameCount != 1;
+    }
     result.image = reader.read();
     if (result.image.isNull())
         result.error = reader.errorString();
