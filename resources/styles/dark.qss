@@ -23,6 +23,16 @@ QWidget {
     color: #8a8f8e;
 }
 
+/* F2: the file name being edited, in place of the title */
+#TitleBar QLineEdit#NameEdit {
+    background: #121212;
+    color: #ebf4f1;
+    border: 1px solid #06b4ba;
+    border-radius: 3px;
+    padding: 2px 6px;
+    selection-background-color: rgba(6, 180, 186, 0.4);
+}
+
 #TitleBar QToolButton {
     border: none;
     border-radius: 3px;
@@ -65,6 +75,70 @@ QLabel#UpdateStatus {
 QPushButton#DownloadButton {
     color: #06b4ba;
     border-color: #06b4ba;
+}
+
+/* ---------- Ctrl+K search ---------- */
+
+QFrame#SearchPopup {
+    background: #161616;
+    border: 1px solid #2c2c2c;
+    border-radius: 4px;
+}
+
+/* children see the popup's colour; the rules below are more specific or come later */
+#SearchPopup QWidget {
+    background: transparent;
+}
+
+#SearchPopup QToolButton {
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 3px 8px;
+    color: #8a8f8e;
+}
+
+#SearchPopup QToolButton:checked {
+    color: #ebf4f1;
+    border-bottom-color: #06b4ba;
+}
+
+#SearchPopup QToolButton:disabled {
+    color: #5c605f;
+}
+
+#SearchPopup QLineEdit {
+    background: #121212;
+    border: 1px solid #2c2c2c;
+    border-radius: 3px;
+    padding: 6px 8px;
+    selection-background-color: rgba(6, 180, 186, 0.4);
+}
+
+#SearchPopup QLineEdit:focus {
+    border-color: #06b4ba;
+}
+
+#SearchPopup QListWidget {
+    border: none;
+    outline: 0;
+}
+
+#SearchPopup QListWidget::item {
+    padding: 5px 8px;
+    border-radius: 3px;
+}
+
+#SearchPopup QListWidget::item:selected {
+    background: rgba(6, 180, 186, 0.28);
+    color: #ebf4f1;
+}
+
+#SearchPopup QListWidget::item:hover:!selected {
+    background: #202020;
+}
+
+#SearchPopup QListWidget::item:disabled {
+    color: #5c605f;
 }
 
 /* ---------- menus ---------- */

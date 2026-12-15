@@ -16,7 +16,10 @@ class QApplication;
 
 namespace theme {
 
-inline constexpr char kAppIcon[] = ":/icons/app.svg";
+// Made by scripts/make_icons.py from resources/icons/icon.png.
+inline constexpr char kAppIcon[] = ":/icons/app.png";             // window, taskbar: any background
+inline constexpr char kAppIconSmall[] = ":/icons/app-small.png";  // the same at 16-32 px: head only
+inline constexpr char kAppIconLight[] = ":/icons/app-light.png";  // inside the app's dark UI
 inline constexpr char kMinimizeIcon[] = ":/icons/minimize.svg";
 inline constexpr char kMaximizeIcon[] = ":/icons/maximize.svg";
 inline constexpr char kRestoreIcon[] = ":/icons/restore.svg";

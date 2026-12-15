@@ -14,13 +14,18 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(alternum
-    VERSION 0.12.0
+    VERSION 0.13.0
     DESCRIPTION "Image viewer"
     HOMEPAGE_URL "https://github.com/kutaycoskuner/alternum"
     LANGUAGES CXX)
 
 # GitHub owner/name; the update check asks this repository for its newest release.
 set(ALTERNUM_REPOSITORY "kutaycoskuner/alternum")
+
+# The resource compiler builds the .exe icon (src/alternum.rc); Windows only.
+if(WIN32)
+    enable_language(RC)
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

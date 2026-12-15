@@ -1,43 +1,178 @@
-# alternum
+<h1 align="center">
+    alternum
+</h1>
 
-An image viewer written in C++20 with Qt 6 Widgets.
+<p align="center">
+    A fast, minimal image viewer for Windows in C++20 and Qt 6: browse a folder, zoom, rotate and play animated GIFs in a frameless dark window.
+</p>
+
+<p align="right">
+    <img alt="Version" src="https://img.shields.io/badge/Version-0.13-06b4ba" />
+    <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-243746" />
+    <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41cd52" />
+    <img alt="Last Update" src="https://img.shields.io/github/last-commit/kutaycoskuner/alternum" />
+</p>
+
+------------------------------------------------------------------------------------------
 
 ## Features
 
 - open an image from the menu, by drag and drop, or as a command-line argument
-- zoom with the mouse wheel, pan by dragging
-- fit to window, actual size
+- PNG, JPEG, WebP, GIF, BMP, TIFF and the other formats Qt reads
+- browse the other images in the same folder, in the order Explorer shows them
+- zoom with the mouse wheel, pan by dragging, fit to window, actual size
+- rotate the view in 90-degree steps (the file is never changed)
+- play animated GIF and WebP files
+- search the folder's images by name (`Ctrl+K`); search by similar image is planned
+- copy the image or its file path
+- rename the file in place (`F2`)
+- frameless dark window in the style of VS Code; the top row shows name, resolution and file size
+- Help > About shows the version and checks GitHub for a newer release (only when you click)
 
 | Shortcut | Action |
 |---|---|
 | `Ctrl+O` | Open an image |
+| `←` / `→` | Previous / next image in the folder |
 | `Ctrl++` / `Ctrl+-` | Zoom in / out |
 | `Ctrl+0` | Fit to window |
 | `Ctrl+1` | Actual size |
+| `Ctrl+[` / `Ctrl+]` | Rotate left / right |
+| `Space` | Pause or resume an animation |
+| `Ctrl+C` | Copy the image (the current frame of an animation) |
+| `Ctrl+Shift+C` | Copy the file path |
+| `Ctrl+K` | Search the folder's images by name |
+| `F2` | Rename the file |
+| `F1` | About alternum |
 | `Ctrl+Q` | Exit |
 
-## Quick start (Windows)
+Previous / next arrows also appear when the mouse is near the left or right edge of the image.
 
-You need [MSYS2](https://www.msys2.org/) with Clang, CMake, Ninja and Qt 6 in its CLANG64 environment, plus Python 3.9 or newer. [docs/building.md](docs/building.md) explains how to install them, and how to build on Linux and macOS.
+------------------------------------------------------------------------------------------
 
-Run these in PowerShell, in the project folder:
+## Installation
 
-```powershell
-Copy-Item CMakeUserPresets.json.example CMakeUserPresets.json   # your build settings, once
-python scripts/tasks.py --test                                   # build and run the tests
-python scripts/tasks.py --run                                    # build and start the viewer
+### Prerequisites
+- **Windows 10/11**
+- **MSYS2**: [Install MSYS2](https://www.msys2.org/), which provides Clang, CMake, Ninja and Qt in its CLANG64 environment; no Visual Studio needed
+- **Python 3.9+**: [Install Python](https://www.python.org/downloads/), for `scripts/tasks.py`
+- **Git**: [Install Git](https://git-scm.com/downloads)
+
+Linux and macOS: see [docs/building.md](docs/building.md#linux-not-tested-yet).
+
+### Installation
+
+```bash
+# 1. Install the compiler, Qt and the build tools
+#   in the MSYS2 CLANG64 shell:
+pacman -S --needed mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja mingw-w64-clang-x86_64-qt6-base mingw-w64-clang-x86_64-qt6-svg mingw-w64-clang-x86_64-qt6-imageformats mingw-w64-clang-x86_64-qt6-tools
+
+# 2. Clone the repository
+#   in PowerShell, from here on:
+git clone https://github.com/kutaycoskuner/alternum.git
+cd alternum
+
+# 3. Create your build settings (once; git ignores the copy)
+#   if MSYS2 is not in C:\msys64, set MSYS2_ENV in the copy to your clang64 folder
+Copy-Item CMakeUserPresets.json.example CMakeUserPresets.json
+
+# 4. Build and run the tests, then start the viewer
+python scripts/tasks.py --test
+python scripts/tasks.py --run
 ```
 
-Without a task, `scripts/tasks.py` prints its help.
+------------------------------------------------------------------------------------------
 
-## Project layout
+## Usage
 
-| Path | Contents |
+### Scripts
+
+`scripts/tasks.py` runs every developer task through the CMake presets. Without a task it only prints its help.
+
+```bash
+python scripts/tasks.py                          # show the help, do nothing else
+python scripts/tasks.py --configure              # let CMake find Qt and the compiler
+python scripts/tasks.py --build                  # compile; configures first if needed
+python scripts/tasks.py --test                   # build, then run the unit tests
+python scripts/tasks.py --run                    # build, then start the viewer
+python scripts/tasks.py --deploy                 # release build + all DLLs in dist/, zipped
+python scripts/tasks.py --run --preset dev-release   # any task with another preset
+```
+
+| Preset | Used for |
 |---|---|
-| `src/core/` | image loading, without UI code |
-| `src/ui/` | main window and image view |
-| `tests/` | unit tests (Qt Test) |
-| `scripts/` | Python developer tasks |
+| `dev-debug` | default; debug build with your MSYS2 Qt (`CMakeUserPresets.json`) |
+| `dev-release` | release build with your MSYS2 Qt; the default for `--deploy` |
+| `debug` / `release` | when CMake finds Qt by itself (Linux, macOS) |
+
+Builds go to `build/<preset>/`, the standalone version to `dist/`.
+
+`scripts/make_icons.py` makes the app icons from the drawing `resources/icons/icon.png`. Run it after changing the drawing; it needs [ImageMagick 7](https://imagemagick.org):
+
+```bash
+python scripts/make_icons.py          # show the help, do nothing else
+python scripts/make_icons.py --run    # write app.png, app-small.png, app-light.png and app.ico
+```
+
+### Use it as your default image viewer
+
+```bash
+# 1. Make the standalone version (in PowerShell, in the project folder)
+python scripts/tasks.py --deploy
+
+# 2. Copy dist\alternum-<version>-windows-x64\ to a folder it can stay in,
+#    e.g. %LOCALAPPDATA%\Programs\alternum
+
+# 3. Windows Settings > Apps > Default apps: for .jpg, .png, .gif ...
+#    choose alternum.exe with "Choose an app on your PC"
+```
+
+### Qt Creator
+
+Start Qt Creator from the MSYS2 CLANG64 shell (`qtcreator &`) and open `CMakeLists.txt`. The kit needs a one-time setup: [docs/building.md](docs/building.md#qt-creator-optional).
+
+------------------------------------------------------------------------------------------
+
+## Folders
+
+```bash
+alternum/
+├── CMakeLists.txt                  # project, version, Qt components
+├── CMakePresets.json               # shared build presets (debug, release)
+├── CMakeUserPresets.json.example   # template for your own Qt path (copy is gitignored)
+├── docs/                           # guides, see Documentation below
+├── resources/
+│   ├── icons/
+│   │   ├── icon.png                # the app icon drawing, source of the four files below
+│   │   ├── app.png, app.ico        # generated: black art on a white rim with shadow (window, .exe)
+│   │   ├── app-small.png           # generated: the head only, for 16-32 px (taskbar)
+│   │   ├── app-light.png           # generated: white art for the dark UI (title bar, About)
+│   │   └── *.svg                   # window buttons and arrows
+│   └── styles/dark.qss             # every colour of the dark theme
+├── scripts/
+│   ├── tasks.py                    # configure, build, test, run, deploy
+│   └── make_icons.py               # app icons from icon.png
+├── src/
+│   ├── main.cpp                    # starts the app, opens a file given on the command line
+│   ├── alternum.rc.in              # Windows: .exe icon and name ("Alternum" in Open with)
+│   ├── core/                       # no UI code: image loading, folder listing, name search, release check
+│   └── ui/                         # window, title bar, image view, search, About dialog, theme
+└── tests/                          # Qt Test unit tests and their test files (tests/data/)
+```
+
+------------------------------------------------------------------------------------------
+
+## Documentation
+
+- Building
+    - [docs/building.md](docs/building.md): from a fresh download to a running viewer, on every system
+        - [Windows](docs/building.md#windows)
+        - [Make a standalone version](docs/building.md#make-a-standalone-version)
+        - [Qt Creator](docs/building.md#qt-creator-optional)
+        - [Linux](docs/building.md#linux-not-tested-yet)
+        - [macOS](docs/building.md#macos-not-tested-yet)
+        - [Troubleshooting](docs/building.md#troubleshooting)
+
+------------------------------------------------------------------------------------------
 
 ## License
 

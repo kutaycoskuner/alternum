@@ -13,10 +13,12 @@
 
 #include "ui/main_window.h"
 
+#include "core/file_rename.h"
 #include "core/folder_images.h"
 #include "core/image_loader.h"
 #include "ui/about_dialog.h"
 #include "ui/image_view.h"
+#include "ui/search_popup.h"
 #include "ui/title_bar.h"
 
 #include <QClipboard>
@@ -34,6 +36,8 @@
 #include <QMouseEvent>
 #include <QUrl>
 #include <QWindow>
+
+#include <algorithm>
 
 namespace {
 constexpr QSize kInitialSize{1024, 720};
@@ -67,6 +71,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , m_titleBar(new TitleBar(this))
     , m_view(new ImageView(this))
+    , m_search(new SearchPopup(this))
 {
     // The min/max hints keep taskbar minimize and Windows' snap shortcuts working.
     setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowMinMaxButtonsHint
@@ -80,6 +85,8 @@ MainWindow::MainWindow(QWidget *parent)
     resize(kInitialSize);
     createMenus();
     setTitle(QString());
+    connect(m_search, &SearchPopup::imageChosen, this, &MainWindow::openImage);
+    connect(m_titleBar, &TitleBar::renameRequested, this, &MainWindow::renameCurrent);
 }
 
 void MainWindow::openImage(const QString &path)
@@ -109,17 +116,17 @@ void MainWindow::openImage(const QString &path)
     m_pause->setChecked(false);
     for (QAction *action : m_imageActions)
         action->setEnabled(true);
+    // Kept apart from the name, so a rename can update the title without a reload.
     const QFileInfo file(path);
-    QString title = tr("%1   %2 x %3   %4")
-                        .arg(file.fileName())
-                        .arg(result.image.width())
-                        .arg(result.image.height())
-                        .arg(locale().formattedDataSize(file.size(), 1,
-                                                        QLocale::DataSizeTraditionalFormat));
+    m_titleInfo = tr("   %1 x %2   %3")
+                      .arg(result.image.width())
+                      .arg(result.image.height())
+                      .arg(locale().formattedDataSize(file.size(), 1,
+                                                      QLocale::DataSizeTraditionalFormat));
     if (result.animated)
-        title += result.frameCount > 0 ? tr("   %1 frames").arg(result.frameCount)
-                                       : tr("   animated");
-    setTitle(title);
+        m_titleInfo += result.frameCount > 0 ? tr("   %1 frames").arg(result.frameCount)
+                                             : tr("   animated");
+    setTitle(file.fileName() + m_titleInfo);
 }
 
 void MainWindow::changeEvent(QEvent *event)
@@ -171,6 +178,8 @@ void MainWindow::createMenus()
 
     QMenu *file = bar->addMenu(tr("&File"));
     file->addAction(tr("&Open..."), QKeySequence::Open, this, &MainWindow::chooseImage);
+    QAction *rename = file->addAction(tr("&Rename..."), QKeySequence(Qt::Key_F2), this,
+                                      &MainWindow::startRename);
     file->addSeparator();
     file->addAction(tr("E&xit"), QKeySequence(tr("Ctrl+Q")), this, &QWidget::close);
 
@@ -179,7 +188,10 @@ void MainWindow::createMenus()
                                   &MainWindow::copyImage);
     m_copyPath = edit->addAction(tr("Copy file &path"), QKeySequence(tr("Ctrl+Shift+C")), this,
                                  &MainWindow::copyPath);
-    m_imageActions = {m_copyImage, m_copyPath};
+    edit->addSeparator();
+    QAction *search = edit->addAction(tr("&Search images..."), QKeySequence(tr("Ctrl+K")),
+                                      this, &MainWindow::openSearch);
+    m_imageActions = {rename, m_copyImage, m_copyPath, search};
 
     QMenu *selection = bar->addMenu(tr("&Selection"));
     selection->addAction(tr("No selection tools yet"))->setEnabled(false);
@@ -241,11 +253,43 @@ void MainWindow::copyPath()
     QGuiApplication::clipboard()->setText(QDir::toNativeSeparators(m_currentPath));
 }
 
+void MainWindow::startRename()
+{
+    m_titleBar->editName(QFileInfo(m_currentPath).fileName());
+}
+
+void MainWindow::renameCurrent(const QString &newName)
+{
+    const RenameResult result = renameFile(m_currentPath, newName);
+    if (!result.ok()) {
+        QMessageBox::warning(this, tr("Cannot rename"),
+                             tr("%1\n\n%2").arg(QFileInfo(m_currentPath).fileName(), result.error));
+        return;
+    }
+    // The image stays as shown (zoom, rotation); the folder is re-read, since the new
+    // name can move the file to another place in the order.
+    m_currentPath = result.newPath;
+    m_folderPosition = result.newPath;
+    m_folderImages = imagesInFolder(result.newPath);
+    setTitle(QFileInfo(result.newPath).fileName() + m_titleInfo);
+}
+
 void MainWindow::showNeighbour(int step)
 {
     const QString path = neighbourImage(m_folderImages, m_folderPosition, step);
     if (!path.isEmpty())
         openImage(path);
+}
+
+void MainWindow::openSearch()
+{
+    constexpr int kMaxWidth = 560;
+    constexpr int kSideGap = 20;
+    constexpr int kTopGap = 8;
+    const int width = std::min(kMaxWidth, this->width() - 2 * kSideGap);
+    m_search->setFixedWidth(width);
+    m_search->open(m_folderImages);
+    m_search->move((this->width() - width) / 2, m_titleBar->geometry().bottom() + kTopGap);
 }
 
 void MainWindow::showAbout(bool checkNow)

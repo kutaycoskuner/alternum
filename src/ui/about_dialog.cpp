@@ -36,7 +36,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     setMinimumWidth(kMinimumWidth);
 
     auto *icon = new QLabel(this);
-    icon->setPixmap(QIcon(theme::kAppIcon).pixmap(kIconSize, devicePixelRatioF()));
+    icon->setPixmap(QIcon(theme::kAppIconLight).pixmap(kIconSize, devicePixelRatioF()));
     icon->setAlignment(Qt::AlignCenter);
 
     auto *name = new QLabel(tr("alternum"), this);

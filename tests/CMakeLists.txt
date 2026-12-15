@@ -22,3 +22,11 @@ add_test(NAME folder_images COMMAND test_folder_images)
 qt_add_executable(test_release_info test_release_info.cpp)
 target_link_libraries(test_release_info PRIVATE alternum_core Qt6::Test alternum_warnings)
 add_test(NAME release_info COMMAND test_release_info)
+
+qt_add_executable(test_name_search test_name_search.cpp)
+target_link_libraries(test_name_search PRIVATE alternum_core Qt6::Test alternum_warnings)
+add_test(NAME name_search COMMAND test_name_search)
+
+qt_add_executable(test_file_rename test_file_rename.cpp)
+target_link_libraries(test_file_rename PRIVATE alternum_core Qt6::Test alternum_warnings)
+add_test(NAME file_rename COMMAND test_file_rename)

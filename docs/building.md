@@ -22,17 +22,16 @@ alternum uses [MSYS2](https://www.msys2.org/) for its compiler and Qt. You don't
 `pacman` is MSYS2's package manager. `-S` installs packages, and `--needed` skips any that are already installed.
 
 ```bash
-pacman -S --needed mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja mingw-w64-clang-x86_64-qt6-base
+pacman -S --needed mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja mingw-w64-clang-x86_64-qt6-base mingw-w64-clang-x86_64-qt6-svg mingw-w64-clang-x86_64-qt6-imageformats
 ```
+
+`qt6-imageformats` adds WebP, TIFF and other formats; without it the viewer opens only PNG, JPEG, GIF, BMP and a few more.
 
 Answer `Y` when pacman asks `Proceed with installation?`.
 
 Optional extras:
 
 ```bash
-# More image formats: WebP, TIFF and others
-pacman -S --needed mingw-w64-clang-x86_64-qt6-imageformats
-
 # Qt Creator, to build, run and debug from an IDE
 pacman -S --needed mingw-w64-clang-x86_64-qt-creator
 ```
@@ -82,6 +81,24 @@ python scripts/tasks.py --run
 
 The window opens, and PowerShell waits until you close it. For the release build, add `--preset dev-release` to both commands.
 
+### Make a standalone version
+
+The exe in `build/` only starts where it finds the MSYS2 DLLs. This makes a copy that runs anywhere, for example from Explorer or as your default image viewer. It needs Qt's deployment tool, from the `qt6-tools` package:
+
+```bash
+pacman -S --needed mingw-w64-clang-x86_64-qt6-tools
+```
+
+Then, in PowerShell in the `alternum` folder:
+
+```powershell
+python scripts/tasks.py --deploy
+```
+
+It builds the release version, then fills `dist/alternum-<version>-windows-x64/` with the exe, Qt's DLLs and plugins, and the other DLLs from MSYS2, and zips that folder. It lists every DLL it copies and ends with an `=== DEPLOYED ===` block naming the folder and the zip. Each run replaces the folder.
+
+To use it as your default viewer, copy the folder somewhere it can stay, such as `%LOCALAPPDATA%\Programs\alternum`, so a rebuild doesn't replace it. Then, in Windows **Settings > Apps > Default apps**, search for each file type (`.jpg`, `.png`, `.gif`, ...) and choose `alternum.exe` with **Choose an app on your PC**.
+
 ### Qt Creator (optional)
 
 This uses the Qt Creator from step 2's optional packages. Qt Creator doesn't need `CMakeUserPresets.json`.
@@ -119,11 +136,11 @@ The viewer needs Qt 6.5 or newer. Ubuntu 24.04 ships Qt 6.4, so use Ubuntu 25.04
 
    Ubuntu / Debian:
    ```bash
-   sudo apt install g++ cmake ninja-build qt6-base-dev python3
+   sudo apt install g++ cmake ninja-build qt6-base-dev qt6-svg-dev qt6-image-formats-plugins python3
    ```
    Fedora:
    ```bash
-   sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel python3
+   sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qtimageformats python3
    ```
 
 2. Get the code:
@@ -161,7 +178,7 @@ The viewer needs Qt 6.5 or newer. Ubuntu 24.04 ships Qt 6.4, so use Ubuntu 25.04
 ### `Could not find a package configuration file provided by "Qt6"`
 CMake can't find Qt.
 
-- **Windows:** check that `MSYS2_ENV` in `CMakeUserPresets.json` points to your `clang64` folder, and that `qt6-base` is installed.
+- **Windows:** check that `MSYS2_ENV` in `CMakeUserPresets.json` points to your `clang64` folder, and that `qt6-base` and `qt6-svg` are installed.
 - **Linux and macOS:** tell CMake where Qt is, then build again. On macOS:
   ```bash
   export CMAKE_PREFIX_PATH="$(brew --prefix qt)"
@@ -181,3 +198,10 @@ The program needs Qt and runtime DLLs from MSYS2. Start it with `python scripts/
 ctest --preset dev-debug --verbose
 ```
 On Linux and macOS, use `--preset debug`.
+
+## Changes
+- 2026-12-15 — `qt6-imageformats` moved from the optional extras into the install commands, so WebP files open
+- 2026-12-15 — standalone version (`--deploy`) and how to make it the default image viewer
+- 2026-12-15 — `qt6-svg` added to the install commands, because the icons need it
+- 2026-12-15 — Qt Creator steps rewritten after testing: the Clang 22 kit with Qt 6.11.2 and `CMAKE_PREFIX_PATH`, instead of the presets that Qt Creator marks as broken
+- 2026-12-15 — first version: Windows (MSYS2 CLANG64, tested), Linux and macOS (not tested), troubleshooting

@@ -1,0 +1,43 @@
+// ----------------------------------------------------------------------------------------
+//   author          : Kutay Coskuner
+//   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
+//   last update     : 2026-12-15
+//   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+//                     Check outputs before relying on them.
+// ----------------------------------------------------------------------------------------
+// alternum.rc.in -- Windows resource template: the .exe icon and its version block.
+//
+// Windows reads both only from the file's own resources, not from the Qt resources compiled
+// into the app. The icon is what Explorer and the taskbar show; app.ico comes from
+// scripts/make_icons.py. FileDescription is the name in "Open with" and Task Manager
+// (without it Windows shows "alternum.exe").
+//
+// src/CMakeLists.txt fills in the @...@ values from project() and writes alternum.rc into
+// the build folder, so the version is set in one place. Compiled on Windows only.
+
+IDI_ICON1 ICON "@PROJECT_SOURCE_DIR@/resources/icons/app.ico"
+
+1 VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+FILEOS 0x40004      // Windows NT, 32/64-bit
+FILETYPE 0x1        // application
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"    // US English, Unicode
+        BEGIN
+            VALUE "FileDescription", "Alternum"
+            VALUE "ProductName", "Alternum"
+            VALUE "FileVersion", "@PROJECT_VERSION@"
+            VALUE "ProductVersion", "@PROJECT_VERSION@"
+            VALUE "InternalName", "alternum"
+            VALUE "OriginalFilename", "alternum.exe"
+            VALUE "LegalCopyright", "Kutay Coskuner"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

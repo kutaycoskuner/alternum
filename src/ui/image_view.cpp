@@ -11,7 +11,9 @@
 
 #include "ui/theme.h"
 
+#include <QBuffer>
 #include <QCursor>
+#include <QFile>
 #include <QMouseEvent>
 #include <QGraphicsPixmapItem>
 #include <QIcon>
@@ -71,7 +73,16 @@ void ImageView::setImage(const QImage &image)
 void ImageView::setAnimation(const QString &path, const QImage &firstFrame)
 {
     setImage(firstFrame);
-    m_movie = new QMovie(path, QByteArray(), this);
+    // Played from a copy in memory: a QMovie on the path keeps the file open, and Windows
+    // then refuses to rename, move or delete it while it is shown.
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return;  // the first frame stays shown
+    auto *buffer = new QBuffer;
+    buffer->setData(file.readAll());
+    buffer->open(QIODevice::ReadOnly);
+    m_movie = new QMovie(buffer, QByteArray(), this);
+    buffer->setParent(m_movie);  // deleted with the movie
     // Each frame replaces the pixmap; zoom, fit and rotation stay as they are.
     connect(m_movie, &QMovie::frameChanged, this,
             [this] { m_item->setPixmap(m_movie->currentPixmap()); });

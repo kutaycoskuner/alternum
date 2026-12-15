@@ -35,7 +35,12 @@ void apply(QApplication &app)
     else
         qWarning("theme: cannot read %s, using the default look", kStyleSheet);
 
-    app.setWindowIcon(QIcon(kAppIcon));
+    // Both sizes in one icon: Qt picks app-small.png for the taskbar and title sizes
+    // (the whole drawing is unrecognisable there) and app.png for anything larger.
+    QIcon icon;
+    icon.addFile(kAppIconSmall);
+    icon.addFile(kAppIcon);
+    app.setWindowIcon(icon);
 }
 
 }  // namespace theme
