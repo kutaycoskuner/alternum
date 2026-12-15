@@ -7,10 +7,17 @@
 </p>
 
 <p align="right">
-    <img alt="Version" src="https://img.shields.io/badge/Version-0.13-06b4ba" />
+    <img alt="Version" src="https://img.shields.io/badge/Version-0.15-06b4ba" />
+    <a href="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml"><img alt="Build" src="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml/badge.svg" /></a>
     <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-243746" />
     <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41cd52" />
     <img alt="Last Update" src="https://img.shields.io/github/last-commit/kutaycoskuner/alternum" />
+</p>
+
+<p align="center">
+    <img alt="alternum's icon: an octopus inside a diamond frame" src="resources/icons/app.png" width="128" />
+    <br>
+    <sub><i>The app icon, made from resources/icons/icon.png by scripts/make_icons.py</i></sub>
 </p>
 
 ------------------------------------------------------------------------------------------
@@ -136,6 +143,7 @@ Start Qt Creator from the MSYS2 CLANG64 shell (`qtcreator &`) and open `CMakeLis
 
 ```bash
 alternum/
+├── .github/workflows/build.yml     # CI: builds and tests on Windows (MSYS2) on every push
 ├── CMakeLists.txt                  # project, version, Qt components
 ├── CMakePresets.json               # shared build presets (debug, release)
 ├── CMakeUserPresets.json.example   # template for your own Qt path (copy is gitignored)

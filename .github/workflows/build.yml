@@ -1,0 +1,50 @@
+# build.yml -- CI: builds alternum and runs its tests on a fresh Windows machine.
+#
+# Uses the same toolchain as docs/building.md (MSYS2 CLANG64: Clang, CMake, Ninja, Qt 6)
+# and the same entry point as a user (scripts/tasks.py), so a green run means the
+# documented steps work. Inside the MSYS2 shell CMake finds Qt by itself, so the shared
+# presets (debug, release) are enough; CMakeUserPresets.json is only for local machines.
+
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:      # the "Run workflow" button on GitHub
+
+jobs:
+  windows:
+    name: Windows (MSYS2 CLANG64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}  # every step runs in the CLANG64 shell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the compiler, Qt and the build tools
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          pacboy: >-
+            clang:p
+            cmake:p
+            ninja:p
+            qt6-base:p
+            qt6-svg:p
+            qt6-imageformats:p
+            python:p
+
+      - name: Show the tool versions
+        run: |
+          clang++ --version | head -1
+          cmake --version | head -1
+          ninja --version
+          python --version
+
+      - name: Configure, build and test (debug)
+        run: python scripts/tasks.py --test --preset debug
+
+      - name: Build (release)
+        run: python scripts/tasks.py --build --preset release
