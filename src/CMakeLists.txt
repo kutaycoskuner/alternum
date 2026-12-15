@@ -17,6 +17,8 @@ add_library(alternum_core STATIC
     core/name_search.h
     core/file_rename.cpp
     core/file_rename.h
+    core/image_edit.cpp
+    core/image_edit.h
     core/image_loader.cpp
     core/image_loader.h)
 target_include_directories(alternum_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -39,7 +41,11 @@ qt_add_executable(alternum
     ui/update_checker.cpp
     ui/update_checker.h
     ui/search_popup.cpp
-    ui/search_popup.h)
+    ui/search_popup.h
+    ui/edit_toolbar.cpp
+    ui/edit_toolbar.h
+    ui/shortcut_overlay.cpp
+    ui/shortcut_overlay.h)
 # Icons and stylesheet compiled into the exe; BASE turns resources/icons/app.png into
 # ":/icons/app.png". The app*.png files come from scripts/make_icons.py.
 set(ASSETS ${PROJECT_SOURCE_DIR}/resources)
@@ -50,12 +56,17 @@ qt_add_resources(alternum "assets"
         ${ASSETS}/icons/app.png
         ${ASSETS}/icons/app-small.png
         ${ASSETS}/icons/app-light.png
+        ${ASSETS}/icons/check.svg
         ${ASSETS}/icons/chevron-left.svg
         ${ASSETS}/icons/chevron-right.svg
         ${ASSETS}/icons/close.svg
+        ${ASSETS}/icons/crop.svg
         ${ASSETS}/icons/maximize.svg
         ${ASSETS}/icons/minimize.svg
+        ${ASSETS}/icons/pen.svg
+        ${ASSETS}/icons/rectangle.svg
         ${ASSETS}/icons/restore.svg
+        ${ASSETS}/icons/undo.svg
         ${ASSETS}/styles/dark.qss)
 if(WIN32)
     # The .exe icon and version block; the template gets the version from project().

@@ -12,7 +12,12 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+
 class QApplication;
+class QColor;
+class QIcon;
 
 namespace theme {
 
@@ -26,8 +31,31 @@ inline constexpr char kRestoreIcon[] = ":/icons/restore.svg";
 inline constexpr char kCloseIcon[] = ":/icons/close.svg";
 inline constexpr char kChevronLeftIcon[] = ":/icons/chevron-left.svg";
 inline constexpr char kChevronRightIcon[] = ":/icons/chevron-right.svg";
+inline constexpr char kPenIcon[] = ":/icons/pen.svg";
+inline constexpr char kRectangleIcon[] = ":/icons/rectangle.svg";
+inline constexpr char kCropIcon[] = ":/icons/crop.svg";
+inline constexpr char kUndoIcon[] = ":/icons/undo.svg";
+inline constexpr char kCheckIcon[] = ":/icons/check.svg";
+
+// Colours for drawing on images (keys 1-5). They end up in saved files, so they live
+// here as data, not in the stylesheet.
+struct MarkColor
+{
+    const char *name;
+    std::uint32_t argb;
+};
+inline constexpr std::array<MarkColor, 5> kMarkColors{{
+    {"Red", 0xffe5484d},
+    {"Yellow", 0xfff5c542},
+    {"Green", 0xff46c46e},
+    {"Teal", 0xff06b4ba},
+    {"White", 0xffebf4f1},
+}};
 
 /// Applies the dark stylesheet and the app icon to the whole application.
 void apply(QApplication &app);
+
+/// A small filled square in `color`, for colour buttons and menu entries.
+QIcon colorSwatch(const QColor &color);
 
 }  // namespace theme

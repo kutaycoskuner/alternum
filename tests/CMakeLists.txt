@@ -30,3 +30,7 @@ add_test(NAME name_search COMMAND test_name_search)
 qt_add_executable(test_file_rename test_file_rename.cpp)
 target_link_libraries(test_file_rename PRIVATE alternum_core Qt6::Test alternum_warnings)
 add_test(NAME file_rename COMMAND test_file_rename)
+
+qt_add_executable(test_image_edit test_image_edit.cpp)
+target_link_libraries(test_image_edit PRIVATE alternum_core Qt6::Test alternum_warnings)
+add_test(NAME image_edit COMMAND test_image_edit)

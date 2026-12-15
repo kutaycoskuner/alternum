@@ -7,16 +7,21 @@
 // ----------------------------------------------------------------------------------------
 // main_window.h -- frameless application window: title bar with menus, image view,
 // open dialog, drag and drop, previous / next image in the folder, renaming the file (F2),
-// resizing from the window edges.
+// the drawing and crop tools with their floating toolbar, saving edits (as a copy or over
+// the original, always asked), the Ctrl+/ shortcut list, resizing from the window edges.
 
 #pragma once
+
+#include "ui/image_view.h"
 
 #include <QImage>
 #include <QMainWindow>
 
-class ImageView;
+class EditToolbar;
 class SearchPopup;
+class ShortcutOverlay;
 class QAction;
+class QActionGroup;
 class TitleBar;
 
 class MainWindow : public QMainWindow
@@ -27,17 +32,23 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
 
     /// Shows the image; if it can't be read, reports why and keeps the current one.
+    /// Unsaved edits of the current image are asked about first.
     void openImage(const QString &path);
 
 protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void changeEvent(QEvent *event) override;
+    void closeEvent(QCloseEvent *event) override;
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dropEvent(QDropEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void createMenus();
+    /// The Draw menu, Selection > Crop and the toolbar's actions.
+    void createEditActions(QMenu *selection, QMenu *draw);
     void chooseImage();
     void copyImage();
     void togglePause();
@@ -52,6 +63,21 @@ private:
     void showAbout(bool checkNow);
     /// Opens the Ctrl+K search over the current folder, centred below the title bar.
     void openSearch();
+
+    /// Follows the view's tool: checks its action, shows or hides the toolbar.
+    void syncTool(ImageView::Tool tool);
+    /// Enables the edit actions for what the view holds now; updates the title.
+    void updateEditState();
+    /// Asks "save as copy" or "overwrite" (with `offerDiscard` also "discard") and does it.
+    /// Returns false when cancelled or when saving failed.
+    bool saveEdits(bool offerDiscard);
+    /// Whether the current image may be left: no edits, or they were saved or dropped.
+    bool confirmLeave();
+    /// Writes the edited image to `target`; says why on failure.
+    bool writeEdited(const QString &target);
+    void placeFloatingWidgets();
+
+    void updateTitle();
     void setTitle(const QString &title);
     /// Window edges under `pos` (window coordinates); none while maximized.
     Qt::Edges edgesAt(const QPoint &pos) const;
@@ -59,13 +85,24 @@ private:
     TitleBar *m_titleBar = nullptr;  // owned by the window (menu widget)
     SearchPopup *m_search = nullptr;  // owned by the window; floats over the view
     ImageView *m_view = nullptr;     // owned by the window (central widget)
+    EditToolbar *m_editToolbar = nullptr;    // owned by the window; floats over the view
+    ShortcutOverlay *m_shortcuts = nullptr;  // owned by the window; shown while Ctrl+/ is held
     QAction *m_copyImage = nullptr;
     QAction *m_copyPath = nullptr;
     QList<QAction *> m_imageActions;  // enabled once an image is shown
     QList<QAction *> m_folderActions;  // enabled when the folder has other images
+    QList<QAction *> m_editActions;    // tools and colours: enabled for still images
     QAction *m_pause = nullptr;        // enabled for animations only
+    QActionGroup *m_tools = nullptr;   // pen, rectangle, crop: at most one checked
+    QAction *m_pen = nullptr;
+    QAction *m_rectangle = nullptr;
+    QAction *m_crop = nullptr;
+    QAction *m_undo = nullptr;
+    QAction *m_save = nullptr;
     QString m_currentPath;
-    QString m_titleInfo;         // the title after the file name: resolution, size, frames
+    QSize m_loadedSize;          // of the image as read; edits may crop it
+    QString m_fileSizeText;      // e.g. "2.4 MB", for the title
+    QString m_framesText;        // e.g. "   12 frames" for animations, else empty
     QStringList m_folderImages;  // images in the current image's folder, in order
     // Where previous / next continue from: the last image tried, which differs from
     // m_currentPath when it couldn't be read, so the next step skips it.

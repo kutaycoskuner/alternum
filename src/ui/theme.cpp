@@ -10,12 +10,16 @@
 #include "ui/theme.h"
 
 #include <QApplication>
+#include <QColor>
 #include <QFile>
 #include <QIcon>
+#include <QPainter>
+#include <QPixmap>
 #include <QStyleHints>
 
 namespace {
 constexpr char kStyleSheet[] = ":/styles/dark.qss";
+constexpr int kSwatchSize = 32;  // px; drawn large, scaled down sharply
 }  // namespace
 
 namespace theme {
@@ -41,6 +45,18 @@ void apply(QApplication &app)
     icon.addFile(kAppIconSmall);
     icon.addFile(kAppIcon);
     app.setWindowIcon(icon);
+}
+
+QIcon colorSwatch(const QColor &color)
+{
+    QPixmap pixmap(kSwatchSize, kSwatchSize);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(QColor(0, 0, 0, 120), 2));  // keeps white visible on white menus
+    painter.setBrush(color);
+    painter.drawRoundedRect(QRectF(3, 3, kSwatchSize - 6, kSwatchSize - 6), 4, 4);
+    return QIcon(pixmap);
 }
 
 }  // namespace theme

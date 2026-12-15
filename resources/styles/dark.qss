@@ -60,6 +60,59 @@ QToolButton#NavButton:hover {
     border-color: #06b4ba;
 }
 
+/* ---------- drawing and crop toolbar ---------- */
+
+QFrame#EditToolbar {
+    background: #161616;
+    border: 1px solid #2c2c2c;
+    border-radius: 4px;
+}
+
+#EditToolbar QToolButton {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+#EditToolbar QToolButton:hover {
+    background: #202020;
+}
+
+#EditToolbar QToolButton:checked {
+    background: rgba(6, 180, 186, 0.28);
+    border-color: #06b4ba;
+}
+
+#EditToolbar QToolButton:disabled {
+    background: transparent;
+}
+
+QFrame#EditToolbarLine {
+    background: #2c2c2c;
+}
+
+/* ---------- Ctrl+/ shortcut list ---------- */
+
+QFrame#ShortcutOverlay {
+    background: rgba(22, 22, 22, 0.97);
+    border: 1px solid #2c2c2c;
+    border-radius: 4px;
+}
+
+#ShortcutOverlay QLabel {
+    background: transparent;
+}
+
+#ShortcutOverlay QLabel#ShortcutSection {
+    color: #8a8f8e;
+    font-weight: 600;
+    padding-bottom: 4px;
+}
+
+#ShortcutOverlay QLabel#ShortcutKey {
+    color: #06b4ba;
+}
+
 /* ---------- about dialog ---------- */
 
 QLabel#AboutName {

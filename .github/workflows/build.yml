@@ -20,7 +20,17 @@ jobs:
       run:
         shell: msys2 {0}  # every step runs in the CLANG64 shell
     steps:
-      - uses: actions/checkout@v4
+      # The repository uses SHA-256 commit ids. actions/checkout starts from an empty SHA-1
+      # repository and can't fetch a 64-character id ("couldn't find remote ref"), so clone
+      # instead: a clone takes the id format from GitHub. Runs before MSYS2 is set up, with
+      # the runner's own Git.
+      - name: Get the code
+        shell: pwsh
+        run: |
+          git clone --no-checkout --depth 1 "https://github.com/${{ github.repository }}.git" .
+          git fetch --depth 1 origin ${{ github.sha }}
+          git checkout --detach ${{ github.sha }}
+          git rev-parse --show-object-format
 
       - name: Install the compiler, Qt and the build tools
         uses: msys2/setup-msys2@v2

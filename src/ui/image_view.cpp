@@ -14,8 +14,12 @@
 #include <QBuffer>
 #include <QCursor>
 #include <QFile>
-#include <QMouseEvent>
+#include <QGraphicsPathItem>
 #include <QGraphicsPixmapItem>
+#include <QKeyEvent>
+#include <QLineF>
+#include <QMouseEvent>
+#include <QPen>
 #include <QIcon>
 #include <QImage>
 #include <QMovie>
@@ -33,6 +37,10 @@ constexpr int kNavButtonSize = 56;
 constexpr QSize kNavIconSize{32, 32};
 constexpr int kNavMargin = 14;      // px between an arrow and the view's edge
 constexpr qreal kNavZone = 0.25;    // share of the width at each side that shows its arrow
+constexpr qreal kMinPointStep = 0.5;  // image px a pen point must move to be recorded
+const QColor kCropShade(0, 0, 0, 150);   // over what a crop cuts off
+const QColor kCropFrame(6, 180, 186);    // the accent colour
+constexpr qreal kCropFrameWidth = 1.5;   // screen px, whatever the zoom
 }  // namespace
 
 ImageView::ImageView(QWidget *parent)
@@ -56,12 +64,24 @@ ImageView::ImageView(QWidget *parent)
     connect(m_previous, &QToolButton::clicked, this, &ImageView::previousRequested);
     connect(m_next, &QToolButton::clicked, this, &ImageView::nextRequested);
 
+    // Drawn above the image, hidden until a tool uses them.
+    m_cropShade = new QGraphicsPathItem(m_item);
+    m_cropShade->setPen(Qt::NoPen);
+    m_cropShade->setBrush(kCropShade);
+    m_cropShade->hide();
+    m_preview = new QGraphicsPathItem(m_item);
+    m_preview->hide();
+    m_markColor = QColor::fromRgba(theme::kMarkColors.front().argb);
+
     setFitMode(true);
 }
 
 void ImageView::setImage(const QImage &image)
 {
     stopAnimation();
+    setTool(Tool::View);
+    m_edits.reset(image);
+    refreshMarks();
     m_item->setPixmap(QPixmap::fromImage(image));
     m_item->setTransformOriginPoint(m_item->boundingRect().center());
     m_rotation = 0;
@@ -100,7 +120,7 @@ bool ImageView::togglePause()
 
 QImage ImageView::currentImage() const
 {
-    return m_movie ? m_movie->currentImage() : m_item->pixmap().toImage();
+    return m_movie ? m_movie->currentImage() : m_edits.result(m_rotation);
 }
 
 void ImageView::setNavigationEnabled(bool enabled)
@@ -140,10 +160,141 @@ void ImageView::rotateRight()
     rotate(90);
 }
 
+bool ImageView::canEdit() const
+{
+    return !m_movie && !m_item->pixmap().isNull();
+}
+
+void ImageView::setTool(Tool tool)
+{
+    if (tool != Tool::View && !canEdit())
+        tool = Tool::View;
+    m_dragging = false;
+    m_preview->hide();
+    if (tool != Tool::Crop)
+        clearCropSelection();
+    m_tool = tool;
+    // With a tool on, a drag draws instead of panning; the wheel still zooms.
+    setDragMode(tool == Tool::View ? QGraphicsView::ScrollHandDrag : QGraphicsView::NoDrag);
+    if (tool != Tool::View) {
+        viewport()->setCursor(Qt::CrossCursor);
+        setFocus();  // Enter and Esc reach keyPressEvent
+    }
+    updateNavButtons(viewport()->mapFromGlobal(QCursor::pos()));
+    emit toolChanged(m_tool);
+}
+
+void ImageView::setMarkColor(const QColor &color)
+{
+    m_markColor = color;
+}
+
+void ImageView::undo()
+{
+    if (!m_edits.undo())
+        return;
+    clearCropSelection();
+    refreshImage();
+    refreshMarks();
+    emit editsChanged();
+}
+
+void ImageView::discardEdits()
+{
+    if (!m_edits.isModified() && !m_edits.canUndo())
+        return;
+    m_edits.revert();
+    clearCropSelection();
+    refreshImage();
+    refreshMarks();
+    emit editsChanged();
+}
+
+void ImageView::keyPressEvent(QKeyEvent *event)
+{
+    const bool enter = event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter;
+    if (m_tool == Tool::Crop && enter && !m_cropSelection.isEmpty()) {
+        applyCrop();
+        return;
+    }
+    if (event->key() == Qt::Key_Escape && m_tool != Tool::View) {
+        // First Esc drops a crop frame, the next one leaves the tool.
+        if (m_tool == Tool::Crop && !m_cropSelection.isEmpty())
+            clearCropSelection();
+        else
+            setTool(Tool::View);
+        return;
+    }
+    QGraphicsView::keyPressEvent(event);
+}
+
+void ImageView::mousePressEvent(QMouseEvent *event)
+{
+    if (m_tool == Tool::View || event->button() != Qt::LeftButton) {
+        QGraphicsView::mousePressEvent(event);
+        return;
+    }
+    m_dragging = true;
+    const QPointF point = imagePoint(event->position().toPoint());
+    if (m_tool == Tool::Crop) {
+        m_cropStart = point;
+        m_cropSelection = QRectF(point, point);
+        updateCropFrame();
+    } else {
+        const auto kind = m_tool == Tool::Pen ? Mark::Kind::Line : Mark::Kind::Rectangle;
+        m_current = {kind, {point}, m_markColor, markWidth(m_edits.image().size())};
+        if (kind == Mark::Kind::Rectangle)
+            m_current.points.append(point);  // the moving corner
+        showPreview(markPath(m_current),
+                    QPen(m_current.color, m_current.width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    }
+    event->accept();
+}
+
 void ImageView::mouseMoveEvent(QMouseEvent *event)
 {
     updateNavButtons(event->position().toPoint());
-    QGraphicsView::mouseMoveEvent(event);
+    if (!m_dragging) {
+        QGraphicsView::mouseMoveEvent(event);
+        return;
+    }
+    const QPointF point = imagePoint(event->position().toPoint());
+    if (m_tool == Tool::Crop) {
+        m_cropSelection = QRectF(m_cropStart, point).normalized();
+        updateCropFrame();
+    } else {
+        if (m_current.kind == Mark::Kind::Rectangle)
+            m_current.points.last() = point;
+        else if (QLineF(m_current.points.last(), point).length() >= kMinPointStep)
+            m_current.points.append(point);
+        m_preview->setPath(markPath(m_current));
+    }
+    event->accept();
+}
+
+void ImageView::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (!m_dragging || event->button() != Qt::LeftButton) {
+        QGraphicsView::mouseReleaseEvent(event);
+        return;
+    }
+    m_dragging = false;
+    if (m_tool == Tool::Crop) {
+        // A click without a drag selects nothing.
+        if (cropRect(m_cropSelection, m_edits.image().size()).isEmpty())
+            clearCropSelection();
+    } else {
+        m_preview->hide();
+        const bool flat = m_current.kind == Mark::Kind::Rectangle
+                          && (m_current.points.first().x() == m_current.points.last().x()
+                              || m_current.points.first().y() == m_current.points.last().y());
+        if (!flat) {
+            m_edits.addMark(m_current);
+            refreshMarks();
+            emit editsChanged();
+        }
+    }
+    event->accept();
 }
 
 void ImageView::leaveEvent(QEvent *event)
@@ -195,7 +346,8 @@ void ImageView::placeNavButtons()
 
 void ImageView::updateNavButtons(const QPoint &pos)
 {
-    const bool inside = m_navigationEnabled && viewport()->rect().contains(pos);
+    const bool inside = m_navigationEnabled && m_tool == Tool::View
+                        && viewport()->rect().contains(pos);
     const int zone = qRound(viewport()->width() * kNavZone);
     m_previous->setVisible(inside && pos.x() < zone);
     m_next->setVisible(inside && pos.x() >= viewport()->width() - zone);
@@ -254,4 +406,80 @@ void ImageView::applyFit()
                                  window.height() / image.height()});
     setTransform(QTransform::fromScale(zoom, zoom));
     centerOn(m_item);
+}
+
+QPointF ImageView::imagePoint(const QPoint &pos) const
+{
+    // Through the item, so rotation and zoom are undone.
+    const QPointF point = m_item->mapFromScene(mapToScene(pos));
+    const QRectF bounds = m_item->boundingRect();
+    return {std::clamp(point.x(), bounds.left(), bounds.right()),
+            std::clamp(point.y(), bounds.top(), bounds.bottom())};
+}
+
+void ImageView::refreshImage()
+{
+    const QSize before = m_item->pixmap().size();
+    m_item->setPixmap(QPixmap::fromImage(m_edits.image()));
+    if (m_item->pixmap().size() == before)
+        return;
+    m_item->setTransformOriginPoint(m_item->boundingRect().center());
+    m_scene.setSceneRect(m_item->sceneBoundingRect());
+    fitToWindow();
+}
+
+void ImageView::refreshMarks()
+{
+    qDeleteAll(m_markItems);
+    m_markItems.clear();
+    for (const Mark &mark : m_edits.marks()) {
+        auto *item = new QGraphicsPathItem(markPath(mark), m_item);
+        item->setPen(QPen(mark.color, mark.width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        m_markItems.append(item);
+    }
+    // the shade and the frame stay on top of the marks
+    m_cropShade->setZValue(1);
+    m_preview->setZValue(2);
+}
+
+void ImageView::showPreview(const QPainterPath &path, const QPen &pen)
+{
+    m_preview->setPen(pen);
+    m_preview->setPath(path);
+    m_preview->show();
+}
+
+void ImageView::updateCropFrame()
+{
+    QPainterPath shade;
+    shade.setFillRule(Qt::OddEvenFill);  // the selection becomes a hole in the shade
+    shade.addRect(m_item->boundingRect());
+    shade.addRect(m_cropSelection);
+    m_cropShade->setPath(shade);
+    m_cropShade->show();
+
+    QPen frame(kCropFrame, kCropFrameWidth, Qt::DashLine);
+    frame.setCosmetic(true);
+    QPainterPath outline;
+    outline.addRect(m_cropSelection);
+    showPreview(outline, frame);
+}
+
+void ImageView::clearCropSelection()
+{
+    m_cropSelection = QRectF();
+    m_cropShade->hide();
+    if (m_tool == Tool::Crop)
+        m_preview->hide();
+}
+
+void ImageView::applyCrop()
+{
+    const QRect rect = cropRect(m_cropSelection, m_edits.image().size());
+    clearCropSelection();
+    if (!m_edits.crop(rect))
+        return;
+    refreshImage();
+    refreshMarks();
+    emit editsChanged();
 }

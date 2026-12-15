@@ -1,24 +1,25 @@
 <h1 align="center">
-    alternum
+    Alternum
 </h1>
+
+<p align="center">
+    <img alt="alternum's icon: an octopus inside a diamond frame" src="resources/icons/app.png" width="128" />
+    <br>
+
+</p>
 
 <p align="center">
     A fast, minimal image viewer for Windows in C++20 and Qt 6: browse a folder, zoom, rotate and play animated GIFs in a frameless dark window.
 </p>
 
 <p align="right">
-    <img alt="Version" src="https://img.shields.io/badge/Version-0.15-06b4ba" />
+    <img alt="Version" src="https://img.shields.io/badge/Version-0.15.1-06b4ba" />
     <a href="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml"><img alt="Build" src="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml/badge.svg" /></a>
     <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-243746" />
     <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41cd52" />
     <img alt="Last Update" src="https://img.shields.io/github/last-commit/kutaycoskuner/alternum" />
 </p>
 
-<p align="center">
-    <img alt="alternum's icon: an octopus inside a diamond frame" src="resources/icons/app.png" width="128" />
-    <br>
-    <sub><i>The app icon, made from resources/icons/icon.png by scripts/make_icons.py</i></sub>
-</p>
 
 ------------------------------------------------------------------------------------------
 
@@ -28,11 +29,13 @@
 - PNG, JPEG, WebP, GIF, BMP, TIFF and the other formats Qt reads
 - browse the other images in the same folder, in the order Explorer shows them
 - zoom with the mouse wheel, pan by dragging, fit to window, actual size
-- rotate the view in 90-degree steps (the file is never changed)
+- rotate the view in 90-degree steps (the file changes only if you save edits)
 - play animated GIF and WebP files
 - search the folder's images by name (`Ctrl+K`); search by similar image is planned
 - copy the image or its file path
 - rename the file in place (`F2`)
+- draw lines and rectangles in 5 colours, crop, undo; saving always asks: as a copy (`<name>-edited`) or over the original
+- hold `Ctrl+/` to see every shortcut
 - frameless dark window in the style of VS Code; the top row shows name, resolution and file size
 - Help > About shows the version and checks GitHub for a newer release (only when you click)
 
@@ -45,10 +48,17 @@
 | `Ctrl+1` | Actual size |
 | `Ctrl+[` / `Ctrl+]` | Rotate left / right |
 | `Space` | Pause or resume an animation |
-| `Ctrl+C` | Copy the image (the current frame of an animation) |
+| `Ctrl+C` | Copy the image as shown, with drawings and crop (the current frame of an animation) |
 | `Ctrl+Shift+C` | Copy the file path |
 | `Ctrl+K` | Search the folder's images by name |
 | `F2` | Rename the file |
+| `P` / `U` | Pen / rectangle tool |
+| `1` - `5` | Drawing colour: red, yellow, green, teal, white |
+| `C` | Crop tool: drag a frame, `Enter` crops |
+| `Esc` | Cancel the crop frame, then leave the tool |
+| `Ctrl+Z` | Undo a drawing or crop |
+| `Ctrl+S` | Save the edits: as a copy or over the original |
+| `Ctrl+/` (hold) | Show all shortcuts; on a Turkish keyboard `Ctrl+Shift+7` |
 | `F1` | About alternum |
 | `Ctrl+Q` | Exit |
 
