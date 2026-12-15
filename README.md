@@ -37,7 +37,7 @@
 - draw lines and rectangles in 5 colours, crop, undo; saving always asks: as a copy (`<name>-edited`) or over the original
 - hold `Ctrl+/` to see every shortcut
 - frameless dark window in the style of VS Code; the top row shows name, resolution and file size
-- Help > About shows the version and checks GitHub for a newer release (only when you click)
+- Help > About: version, last update, Qt, compiler and system in a table; links to the source, releases, docs, bug reports and feature requests; checks GitHub for a newer release (only when you click)
 
 | Shortcut | Action |
 |---|---|
@@ -153,7 +153,9 @@ Start Qt Creator from the MSYS2 CLANG64 shell (`qtcreator &`) and open `CMakeLis
 
 ```bash
 alternum/
-├── .github/workflows/build.yml     # CI: builds and tests on Windows (MSYS2) on every push
+├── .github/
+│   ├── workflows/build.yml         # CI: builds and tests on Windows (MSYS2) on every push
+│   └── ISSUE_TEMPLATE/             # bug report and feature request forms (linked from Help > About)
 ├── CMakeLists.txt                  # project, version, Qt components
 ├── CMakePresets.json               # shared build presets (debug, release)
 ├── CMakeUserPresets.json.example   # template for your own Qt path (copy is gitignored)

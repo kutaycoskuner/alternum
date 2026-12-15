@@ -75,6 +75,7 @@ if(WIN32)
 endif()
 target_compile_definitions(alternum PRIVATE
     ALTERNUM_VERSION="${PROJECT_VERSION}"
+    ALTERNUM_UPDATED="${ALTERNUM_UPDATED}"
     ALTERNUM_REPOSITORY="${ALTERNUM_REPOSITORY}")
 target_link_libraries(alternum PRIVATE alternum_core Qt6::Widgets Qt6::Network alternum_warnings)
 set_target_properties(alternum PROPERTIES

@@ -5,8 +5,13 @@
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
-// about_dialog.h -- Help > About: app icon, name, version, Qt version, and a check for
-// updates with a link to the release page when a newer version exists.
+// about_dialog.h -- Help > About: app icon and name, a table of details (version, last
+// update, Qt, compiler, system, license), links to the GitHub pages (source, releases,
+// docs, bug report and feature request forms with the version filled in), Copy details,
+// and a check for updates with a link to the release page when a newer version exists.
+//
+// Requires: ALTERNUM_VERSION, ALTERNUM_UPDATED and ALTERNUM_REPOSITORY, set by
+// src/CMakeLists.txt from the top-level CMakeLists.txt.
 
 #pragma once
 
@@ -35,4 +40,5 @@ private:
     QPushButton *m_check = nullptr;
     QPushButton *m_download = nullptr;
     QString m_downloadUrl;
+    QString m_details;  // the table as text, for Copy details
 };

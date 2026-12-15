@@ -9,7 +9,8 @@
    dark.qss -- the app's look: every colour lives here, taken from immersion's dark scheme.
      background #121212, raised #161616, hover #202020, line #2c2c2c
      text #ebf4f1, dimmed text #8a8f8e, accent #06b4ba
-   Loaded by src/ui/theme.cpp. Sizes and layout stay in the code.
+   Loaded by src/ui/theme.cpp. Sizes and layout stay in the code. Exceptions: link colour
+   (Qt reads it from the palette, set in theme.cpp) and the drawing colours (theme.h).
 */
 
 QWidget {
@@ -120,7 +121,8 @@ QLabel#AboutName {
     font-weight: 600;
 }
 
-QLabel#AboutDetails,
+QLabel#AboutTagline,
+QLabel#AboutKey,
 QLabel#UpdateStatus {
     color: #8a8f8e;
 }

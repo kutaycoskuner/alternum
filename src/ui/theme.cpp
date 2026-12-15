@@ -14,12 +14,15 @@
 #include <QFile>
 #include <QIcon>
 #include <QPainter>
+#include <QPalette>
 #include <QPixmap>
 #include <QStyleHints>
 
 namespace {
 constexpr char kStyleSheet[] = ":/styles/dark.qss";
 constexpr int kSwatchSize = 32;  // px; drawn large, scaled down sharply
+// Qt takes link colours from the palette, not the stylesheet: the accent of dark.qss.
+const QColor kLinkColor(0x06, 0xb4, 0xba);
 }  // namespace
 
 namespace theme {
@@ -45,6 +48,11 @@ void apply(QApplication &app)
     icon.addFile(kAppIconSmall);
     icon.addFile(kAppIcon);
     app.setWindowIcon(icon);
+
+    QPalette palette = app.palette();
+    palette.setColor(QPalette::Link, kLinkColor);
+    palette.setColor(QPalette::LinkVisited, kLinkColor);
+    app.setPalette(palette);
 }
 
 QIcon colorSwatch(const QColor &color)

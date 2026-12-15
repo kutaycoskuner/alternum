@@ -19,6 +19,9 @@ project(alternum
     HOMEPAGE_URL "https://github.com/kutaycoskuner/alternum"
     LANGUAGES CXX)
 
+# Date of this version, shown in Help > About; change it together with VERSION.
+set(ALTERNUM_UPDATED "2026-12-15")
+
 # GitHub owner/name; the update check asks this repository for its newest release.
 set(ALTERNUM_REPOSITORY "kutaycoskuner/alternum")
 

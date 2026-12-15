@@ -1,0 +1,37 @@
+# bug_report.yml -- GitHub form for "New issue > Bug report". Help > About links here with
+# the version and environment fields filled in (query parameters named after their ids).
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see? Error messages and screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a PNG
+        2. Press C and drag a frame
+        3. ...
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: version
+    attributes:
+      label: alternum version
+      description: Help > About shows it.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Qt, compiler and system
+      description: Filled in when you come from Help > About.

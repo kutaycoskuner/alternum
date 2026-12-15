@@ -1,0 +1,23 @@
+# feature_request.yml -- GitHub form for "New issue > Feature request". Help > About links
+# here with the version filled in.
+name: Feature request
+description: An idea for something new or better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The task or problem, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+      description: "Keys, menus, a sketch: whatever you have in mind."
+  - type: input
+    id: version
+    attributes:
+      label: alternum version
+      description: Help > About shows it.
