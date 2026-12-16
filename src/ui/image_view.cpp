@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-16
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -182,6 +182,14 @@ void ImageView::setTool(Tool tool)
     }
     updateNavButtons(viewport()->mapFromGlobal(QCursor::pos()));
     emit toolChanged(m_tool);
+}
+
+void ImageView::finishTool()
+{
+    // A drawn frame is what the user wants cropped; leaving the tool must not drop it.
+    if (m_tool == Tool::Crop && !m_cropSelection.isEmpty())
+        applyCrop();
+    setTool(Tool::View);
 }
 
 void ImageView::setMarkColor(const QColor &color)
