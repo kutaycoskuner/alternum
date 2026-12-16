@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-16
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -63,6 +63,8 @@ public:
     bool canEdit() const;
     /// Switches the mouse between panning (View) and a tool; tools need canEdit().
     void setTool(Tool tool);
+    /// Crops to the frame if one is drawn, then back to panning (the toolbar's Done).
+    void finishTool();
     Tool tool() const { return m_tool; }
     void setMarkColor(const QColor &color);
     void undo();

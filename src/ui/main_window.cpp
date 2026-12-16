@@ -387,10 +387,11 @@ void MainWindow::createEditActions(QMenu *selection, QMenu *draw)
     }
     m_editActions << colorActions;
 
-    // Only on the toolbar: Esc does the same from the keyboard.
+    // Only on the toolbar. It applies a drawn crop frame (like Enter), then leaves the tool;
+    // Esc instead drops the frame first.
     auto *done = new QAction(QIcon(theme::kCheckIcon), tr("Done"), this);
-    done->setToolTip(tr("Done (Esc)"));
-    connect(done, &QAction::triggered, this, [this] { m_view->setTool(ImageView::Tool::View); });
+    done->setToolTip(tr("Done: apply the crop (Enter), leave the tool"));
+    connect(done, &QAction::triggered, m_view, &ImageView::finishTool);
 
     m_editToolbar->setActionGroups({{m_pen, m_rectangle, m_crop}, colorActions, {m_undo, done}});
 }
