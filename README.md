@@ -35,7 +35,7 @@
 - copy the image or its file path
 - rename the file in place (`F2`)
 - draw lines and rectangles in 5 colours, crop, undo; saving always asks: as a copy (`<name>-edited`) or over the original
-- hold `Ctrl+/` to see every shortcut
+- hold `Ctrl+/` to see every shortcut; the empty window shows a faded octopus and how to start
 - frameless dark window in the style of VS Code; the top row shows name, resolution and file size
 - Help > About: version, last update, Qt, compiler and system in a table; links to the source, releases, docs, bug reports and feature requests; checks GitHub for a newer release (only when you click)
 
@@ -112,6 +112,7 @@ python scripts/tasks.py --build                  # compile; configures first if 
 python scripts/tasks.py --test                   # build, then run the unit tests
 python scripts/tasks.py --run                    # build, then start the viewer
 python scripts/tasks.py --deploy                 # release build + all DLLs in dist/, zipped
+python scripts/tasks.py --installer              # the same, plus a setup.exe (needs Inno Setup)
 python scripts/tasks.py --run --preset dev-release   # any task with another preset
 ```
 
@@ -121,7 +122,7 @@ python scripts/tasks.py --run --preset dev-release   # any task with another pre
 | `dev-release` | release build with your MSYS2 Qt; the default for `--deploy` |
 | `debug` / `release` | when CMake finds Qt by itself (Linux, macOS) |
 
-Builds go to `build/<preset>/`, the standalone version to `dist/`.
+Builds go to `build/<preset>/`, the standalone version and the installer to `dist/`. The macOS dmg and Linux AppImage are built by the release workflow on GitHub (Actions > release > Run workflow): [docs/building.md](docs/building.md#packages-for-all-systems-release-workflow).
 
 `scripts/make_icons.py` makes the app icons from the drawing `resources/icons/icon.png`. Run it after changing the drawing; it needs [ImageMagick 7](https://imagemagick.org):
 
@@ -131,6 +132,8 @@ python scripts/make_icons.py --run    # write app.png, app-small.png, app-light.
 ```
 
 ### Use it as your default image viewer
+
+The installer does steps 2 and 3 for you: run `dist\alternum-<version>-windows-x64-setup.exe` from `python scripts/tasks.py --installer` ([how](docs/building.md#make-an-installer)), then pick Alternum in Default apps. Without it:
 
 ```bash
 # 1. Make the standalone version (in PowerShell, in the project folder)
@@ -155,11 +158,16 @@ Start Qt Creator from the MSYS2 CLANG64 shell (`qtcreator &`) and open `CMakeLis
 alternum/
 ├── .github/
 │   ├── workflows/build.yml         # CI: builds and tests on Windows (MSYS2) on every push
+│   ├── workflows/release.yml       # packages for Windows, macOS, Linux; a Release on v* tags
 │   └── ISSUE_TEMPLATE/             # bug report and feature request forms (linked from Help > About)
 ├── CMakeLists.txt                  # project, version, Qt components
 ├── CMakePresets.json               # shared build presets (debug, release)
 ├── CMakeUserPresets.json.example   # template for your own Qt path (copy is gitignored)
 ├── docs/                           # guides, see Documentation below
+├── packaging/
+│   ├── windows/alternum.iss        # Inno Setup script for the Windows installer
+│   ├── macos/Info.plist.in         # macOS bundle: name, version, image types for Open With
+│   └── linux/alternum.desktop      # Linux menu entry and image types, for the AppImage
 ├── resources/
 │   ├── icons/
 │   │   ├── icon.png                # the app icon drawing, source of the four files below
@@ -169,7 +177,7 @@ alternum/
 │   │   └── *.svg                   # window buttons and arrows
 │   └── styles/dark.qss             # every colour of the dark theme
 ├── scripts/
-│   ├── tasks.py                    # configure, build, test, run, deploy
+│   ├── tasks.py                    # configure, build, test, run, deploy, installer
 │   └── make_icons.py               # app icons from icon.png
 ├── src/
 │   ├── main.cpp                    # starts the app, opens a file given on the command line
@@ -187,6 +195,10 @@ alternum/
     - [docs/building.md](docs/building.md): from a fresh download to a running viewer, on every system
         - [Windows](docs/building.md#windows)
         - [Make a standalone version](docs/building.md#make-a-standalone-version)
+        - [Make an installer](docs/building.md#make-an-installer)
+        - [Linux AppImage](docs/building.md#linux-appimage)
+        - [macOS dmg](docs/building.md#macos-dmg) and [opening it on a Mac](docs/building.md#opening-it-on-a-mac-for-testers)
+        - [Packages for all systems (release workflow)](docs/building.md#packages-for-all-systems-release-workflow)
         - [Qt Creator](docs/building.md#qt-creator-optional)
         - [Linux](docs/building.md#linux-not-tested-yet)
         - [macOS](docs/building.md#macos-not-tested-yet)

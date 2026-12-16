@@ -1,0 +1,24 @@
+# -----------------------------------------------------------------------------------------
+#   author          : Kutay Coskuner
+#   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
+#   last update     : 2026-12-16
+#   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+#                     Check outputs before relying on them.
+# -----------------------------------------------------------------------------------------
+# alternum.desktop -- Linux app menu entry, packed into the AppImage by tasks.py --installer.
+#
+# MimeType lists the image types Alternum is offered for in "Open With"; the same list as
+# packaging/windows/alternum.iss and packaging/macos/Info.plist.in.
+# Gotcha: Icon must match the icon's file name without extension (alternum.png), or
+# linuxdeploy stops; tasks.py copies app.png under that name.
+
+[Desktop Entry]
+Type=Application
+Name=Alternum
+GenericName=Image Viewer
+Comment=A fast, minimal image viewer
+Exec=alternum %f
+Icon=alternum
+Terminal=false
+Categories=Graphics;Viewer;
+MimeType=image/jpeg;image/png;image/gif;image/webp;image/bmp;image/tiff;image/svg+xml;image/x-icon;

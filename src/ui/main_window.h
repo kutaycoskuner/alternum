@@ -1,14 +1,15 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-16
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
 // main_window.h -- frameless application window: title bar with menus, image view,
 // open dialog, drag and drop, previous / next image in the folder, renaming the file (F2),
 // the drawing and crop tools with their floating toolbar, saving edits (as a copy or over
-// the original, always asked), the Ctrl+/ shortcut list, resizing from the window edges.
+// the original, always asked), the Ctrl+/ shortcut list, resizing from the window edges,
+// and a faded icon with how to start while no image is open.
 
 #pragma once
 
@@ -87,6 +88,7 @@ private:
     ImageView *m_view = nullptr;     // owned by the window (central widget)
     EditToolbar *m_editToolbar = nullptr;    // owned by the window; floats over the view
     ShortcutOverlay *m_shortcuts = nullptr;  // owned by the window; shown while Ctrl+/ is held
+    QWidget *m_emptyHint = nullptr;  // owned by the view; icon and hint until an image opens
     QAction *m_copyImage = nullptr;
     QAction *m_copyPath = nullptr;
     QList<QAction *> m_imageActions;  // enabled once an image is shown

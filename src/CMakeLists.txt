@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------------------
 #   author          : Kutay Coskuner
 #   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-#   last update     : 2026-12-15
+#   last update     : 2026-12-16
 #   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 #                     Check outputs before relying on them.
 # -----------------------------------------------------------------------------------------
@@ -81,6 +81,40 @@ target_link_libraries(alternum PRIVATE alternum_core Qt6::Widgets Qt6::Network a
 set_target_properties(alternum PROPERTIES
     WIN32_EXECUTABLE ON
     MACOSX_BUNDLE ON)
+
+if(APPLE)
+    # The bundle icon, made from app.png at build time with the Mac's own sips and iconutil,
+    # so no .icns is kept in the repository. app.png is 256 px, hence no 256@2x / 512.
+    set(ICONSET ${CMAKE_CURRENT_BINARY_DIR}/alternum.iconset)
+    set(ICNS ${CMAKE_CURRENT_BINARY_DIR}/alternum.icns)
+    set(ICON_COMMANDS)
+    foreach(size 16 32 128 256)
+        list(APPEND ICON_COMMANDS COMMAND sips -z ${size} ${size} ${ASSETS}/icons/app.png
+             --out ${ICONSET}/icon_${size}x${size}.png)
+    endforeach()
+    foreach(size 16 32 128)
+        math(EXPR double "${size} * 2")
+        list(APPEND ICON_COMMANDS COMMAND sips -z ${double} ${double} ${ASSETS}/icons/app.png
+             --out ${ICONSET}/icon_${size}x${size}@2x.png)
+    endforeach()
+    add_custom_command(OUTPUT ${ICNS}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${ICONSET}
+        ${ICON_COMMANDS}
+        COMMAND iconutil -c icns ${ICONSET} -o ${ICNS}
+        DEPENDS ${ASSETS}/icons/app.png
+        VERBATIM)
+    target_sources(alternum PRIVATE ${ICNS})
+    set_source_files_properties(${ICNS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    # Info.plist from packaging/macos/Info.plist.in; it reads these properties.
+    set_target_properties(alternum PROPERTIES
+        MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/packaging/macos/Info.plist.in
+        MACOSX_BUNDLE_ICON_FILE alternum.icns
+        MACOSX_BUNDLE_BUNDLE_NAME Alternum
+        MACOSX_BUNDLE_GUI_IDENTIFIER io.github.kutaycoskuner.alternum
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+        MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+        MACOSX_BUNDLE_COPYRIGHT "Kutay Coskuner")
+endif()
 
 # Started through CMake so the app gets the preset's PATH, which holds the Qt DLLs.
 add_custom_target(run COMMAND alternum USES_TERMINAL)

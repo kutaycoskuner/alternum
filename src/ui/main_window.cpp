@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-16
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -40,13 +40,16 @@
 #include <QImageWriter>
 #include <QKeyEvent>
 #include <QKeySequence>
+#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QPushButton>
 #include <QUrl>
+#include <QVBoxLayout>
 #include <QWindow>
 
 #include <algorithm>
@@ -56,6 +59,49 @@ constexpr QSize kInitialSize{1024, 720};
 constexpr int kResizeMargin = 5;  // px around the content that resize the window
 constexpr int kFloatingGap = 8;   // px between the title bar and a floating toolbar
 constexpr int kSaveQuality = 95;  // JPEG and WebP quality of saved edits
+constexpr int kEmptyIconSize = 160;         // px, the faded icon of the empty window
+constexpr qreal kEmptyIconOpacity = 0.25;   // a watermark, not a button
+
+/// The app icon at `size` px and `opacity`, for a sharp result on high-DPI screens.
+QPixmap fadedIcon(int size, qreal opacity, qreal ratio)
+{
+    const QPixmap icon = QPixmap(theme::kAppIconLight)
+                             .scaled(QSize(size, size) * ratio, Qt::KeepAspectRatio,
+                                     Qt::SmoothTransformation);
+    QPixmap faded(icon.size());
+    faded.fill(Qt::transparent);
+    QPainter painter(&faded);
+    painter.setOpacity(opacity);
+    painter.drawPixmap(0, 0, icon);
+    painter.end();
+    faded.setDevicePixelRatio(ratio);
+    return faded;
+}
+
+/// The empty window's centre: faded icon and how to start. Clicks and drops pass through.
+QWidget *createEmptyHint(QWidget *area)
+{
+    auto *hint = new QWidget(area);
+    hint->setAttribute(Qt::WA_TransparentForMouseEvents);
+    auto *icon = new QLabel(hint);
+    icon->setPixmap(fadedIcon(kEmptyIconSize, kEmptyIconOpacity, area->devicePixelRatioF()));
+    icon->setAlignment(Qt::AlignCenter);
+    // NativeText: "Ctrl+O" on Windows and Linux, the Command key symbols on macOS.
+    const QString open = QKeySequence(QKeySequence::Open).toString(QKeySequence::NativeText);
+    const QString list = QKeySequence(Qt::CTRL | Qt::Key_Slash).toString(QKeySequence::NativeText);
+    auto *text = new QLabel(QObject::tr("Open an image with %1, or drop one here\n"
+                                        "Hold %2 to see all shortcuts").arg(open, list), hint);
+    text->setObjectName("EmptyHint");
+    text->setAlignment(Qt::AlignCenter);
+    auto *column = new QVBoxLayout(hint);
+    column->addWidget(icon);
+    column->addSpacing(12);
+    column->addWidget(text);
+
+    auto *centre = new QVBoxLayout(area);
+    centre->addWidget(hint, 0, Qt::AlignCenter);
+    return hint;
+}
 
 /// The first local file in a drag, or an empty string (e.g. for a web link).
 QString firstLocalFile(const QMimeData *data)
@@ -101,6 +147,7 @@ MainWindow::MainWindow(QWidget *parent)
     resize(kInitialSize);
     createMenus();
     setTitle(QString());
+    m_emptyHint = createEmptyHint(m_view->viewport());
     connect(m_search, &SearchPopup::imageChosen, this, &MainWindow::openImage);
     connect(m_titleBar, &TitleBar::renameRequested, this, &MainWindow::renameCurrent);
     connect(m_view, &ImageView::toolChanged, this, &MainWindow::syncTool);
@@ -130,6 +177,7 @@ void MainWindow::openImage(const QString &path)
     }
 
     m_currentPath = path;
+    m_emptyHint->hide();
     if (result.animated)
         m_view->setAnimation(path, result.image);
     else
