@@ -5,7 +5,7 @@
 ;   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 ;                     Check outputs before relying on them.
 ; -----------------------------------------------------------------------------------------
-; alternum.iss -- Inno Setup script for the Windows installer (alternum-<version>-windows-x64-setup.exe).
+; alternum.iss -- Inno Setup script for the Windows installer (alternum-<version>-win-x64-setup.exe).
 ;
 ; Packs the folder that `tasks.py --deploy` makes and, on the user's PC:
 ;   - installs it per user (%LOCALAPPDATA%\Programs\Alternum, no admin) or, if chosen in
@@ -19,8 +19,9 @@
 ; passes the values below with /D; the version and URL come from CMakeLists.txt that way.
 ;   AppVersion  e.g. 0.17.0
 ;   AppUrl      project homepage
-;   DeployDir   dist\alternum-<version>-windows-x64 (the --deploy folder)
+;   DeployDir   dist\alternum-<version>-win-x64-portable (the --deploy folder)
 ;   OutputDir   where the setup exe goes (dist\)
+;   OutputName  the setup's file name without .exe; tasks.py names every package
 ;
 ; Gotchas: AppId must never change -- Windows uses it to find the installed version for
 ; updates and uninstall. Paths below are relative to this file ({#SourcePath}).
@@ -41,6 +42,9 @@
 #endif
 #ifndef OutputDir
   #define OutputDir SourcePath + "..\..\dist"
+#endif
+#ifndef OutputName
+  #define OutputName "alternum-" + AppVersion + "-win-x64-setup"
 #endif
 
 ; The image types to register; the viewer opens more (see image_loader.cpp), these are the
@@ -82,7 +86,7 @@ SetupIconFile={#SourcePath}..\..\resources\icons\app.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#OutputDir}
-OutputBaseFilename=alternum-{#AppVersion}-windows-x64-setup
+OutputBaseFilename={#OutputName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

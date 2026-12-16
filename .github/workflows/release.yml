@@ -1,8 +1,9 @@
 # release.yml -- builds the downloadable packages on all three systems.
 #
-#   Windows  alternum-<v>-windows-x64-setup.exe and the portable .zip  (MSYS2 CLANG64)
-#   macOS    alternum-<v>-macos.dmg, universal (Apple Silicon and Intel), ad-hoc signed
-#   Linux    alternum-<v>-linux-x86_64.AppImage, built on Ubuntu 22.04 so older distros run it
+#   Windows  alternum-<v>-win-x64-setup.exe and alternum-<v>-win-x64-portable.zip (MSYS2 CLANG64)
+#   macOS    alternum-<v>-macos-universal.dmg (Apple Silicon and Intel), ad-hoc signed
+#   Linux    alternum-<v>-linux-x64.AppImage, built on Ubuntu 22.04 so older distros run it
+# The names come from PLATFORM_TAGS in scripts/tasks.py.
 #
 # Each job runs the same entry point as a person would: scripts/tasks.py --installer.
 # Started by hand (Actions > release > Run workflow): the files are uploaded to the run's

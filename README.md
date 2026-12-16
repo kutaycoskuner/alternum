@@ -13,7 +13,7 @@
 </p>
 
 <p align="right">
-    <img alt="Version" src="https://img.shields.io/badge/Version-0.16.1-06b4ba" />
+    <img alt="Version" src="https://img.shields.io/badge/Version-0.18.2-06b4ba" />
     <a href="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml"><img alt="Build" src="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml/badge.svg" /></a>
     <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-243746" />
     <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41cd52" />
@@ -133,13 +133,13 @@ python scripts/make_icons.py --run    # write app.png, app-small.png, app-light.
 
 ### Use it as your default image viewer
 
-The installer does steps 2 and 3 for you: run `dist\alternum-<version>-windows-x64-setup.exe` from `python scripts/tasks.py --installer` ([how](docs/building.md#make-an-installer)), then pick Alternum in Default apps. Without it:
+The installer does steps 2 and 3 for you: run `dist\alternum-<version>-win-x64-setup.exe` from `python scripts/tasks.py --installer` ([how](docs/building.md#make-an-installer)), then pick Alternum in Default apps. Without it:
 
 ```bash
 # 1. Make the standalone version (in PowerShell, in the project folder)
 python scripts/tasks.py --deploy
 
-# 2. Copy dist\alternum-<version>-windows-x64\ to a folder it can stay in,
+# 2. Copy dist\alternum-<version>-win-x64-portable\ to a folder it can stay in,
 #    e.g. %LOCALAPPDATA%\Programs\alternum
 
 # 3. Windows Settings > Apps > Default apps: for .jpg, .png, .gif ...

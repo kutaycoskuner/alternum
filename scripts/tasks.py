@@ -15,16 +15,18 @@ and CMakeUserPresets.json. Qt Creator users don't need it.
 standalone copy in dist/ that runs without the build tools; --installer does that, then
 packs it the way the system expects. Each OS has its own tools:
 
-  Windows  deploy: dist/alternum-<v>-windows-x64/ + .zip
+File names end in a short platform tag (PLATFORM_TAGS below), e.g. alternum-<v>-win-x64-setup.exe.
+
+  Windows  deploy: dist/alternum-<v>-win-x64-portable/ + .zip
              windeployqt6 copies Qt's DLLs and plugins; the other DLLs the files import
              (libc++, zlib ...) are found with llvm-objdump in the compiler's bin folder
-           installer: dist/alternum-<v>-windows-x64-setup.exe, Inno Setup compiling
+           installer: dist/alternum-<v>-win-x64-setup.exe, Inno Setup compiling
              packaging/windows/alternum.iss
-  macOS    deploy: dist/alternum-<v>-macos/Alternum.app + .zip
+  macOS    deploy: dist/alternum-<v>-macos-universal/Alternum.app + .zip
              macdeployqt copies Qt's frameworks into the bundle; codesign gives it the
              free ad-hoc signature Apple Silicon needs to start it at all
-           installer: dist/alternum-<v>-macos.dmg with an Applications link to drag onto
-  Linux    deploy and installer: dist/alternum-<v>-linux-x86_64.AppImage, one file that
+           installer: dist/alternum-<v>-macos-universal.dmg, with an Applications link
+  Linux    deploy and installer: dist/alternum-<v>-linux-x64.AppImage, one file that
              runs on most distributions; linuxdeploy and its Qt plugin pack it, with
              packaging/linux/alternum.desktop as the menu entry
 
@@ -59,6 +61,9 @@ APP_NAME = "alternum"
 APP_TITLE = "Alternum"  # the name people see: macOS bundle, Linux menu, Windows setup
 PACKAGING = ROOT / "packaging"
 APP_ICON = ROOT / "resources" / "icons" / "app.png"
+# The platform part of every package name. macOS builds hold Apple Silicon and Intel code
+# (CMAKE_OSX_ARCHITECTURES in release.yml), hence "universal".
+PLATFORM_TAGS = {"win32": "win-x64", "darwin": "macos-universal", "linux": "linux-x64"}
 
 # Windows
 WINDEPLOYQT_NAMES = ("windeployqt6.exe", "windeployqt-qt6.exe", "windeployqt.exe")
@@ -186,6 +191,12 @@ def project_version(preset: str) -> str:
     return read_cmake_cache(ROOT / "build" / preset).get("CMAKE_PROJECT_VERSION", "0.0.0")
 
 
+def package_name(preset: str, suffix: str = "") -> str:
+    """alternum-<version>-<platform tag><suffix>, e.g. alternum-0.18.2-win-x64-setup."""
+    platform = "linux" if sys.platform.startswith("linux") else sys.platform
+    return f"{APP_NAME}-{project_version(preset)}-{PLATFORM_TAGS[platform]}{suffix}"
+
+
 def qt_bin_dir(cache: dict[str, str]) -> Path:
     """Qt's bin folder: Qt6_DIR is <qt>/lib/cmake/Qt6, the tools are in <qt>/bin."""
     qt6_dir = cache.get("Qt6_DIR")
@@ -291,7 +302,7 @@ def deploy_windows(preset: str) -> Path:
                             "install mingw-w64-clang-x86_64-qt6-tools")
     objdump = find_tool(bin_dir, OBJDUMP_NAMES, "install mingw-w64-clang-x86_64-llvm")
 
-    name = f"{APP_NAME}-{project_version(preset)}-windows-x64"
+    name = package_name(preset, "-portable")
     target = fresh_dir(DIST_DIR / name)
     print(f"\n[deploy] {target}")
     shutil.copy2(find_built(build_dir, f"{APP_NAME}.exe"), target)
@@ -330,21 +341,20 @@ def installer_windows(preset: str, folder: Path) -> Path:
     """Compiles the Inno Setup script over the deployed `folder`; returns the setup's path."""
     iscc = find_iscc()
     cache = read_cmake_cache(ROOT / "build" / preset)
-    version = project_version(preset)
+    setup = DIST_DIR / f"{package_name(preset, '-setup')}.exe"
     defines = {
-        "AppVersion": version,
+        "AppVersion": project_version(preset),
         "AppUrl": cache.get("CMAKE_PROJECT_HOMEPAGE_URL", ""),
         "DeployDir": str(folder),
         "OutputDir": str(DIST_DIR),
+        "OutputName": setup.stem,
     }
     print(f"\n[installer] {INSTALLER_SCRIPT.relative_to(ROOT)}")
     # /Q: only errors and the result, not every compressed file
     run_checked([str(iscc), "/Q", *(f"/D{key}={value}" for key, value in defines.items()),
                  str(INSTALLER_SCRIPT)], "Inno Setup")
-    setup = DIST_DIR / f"{APP_NAME}-{version}-windows-x64-setup.exe"
     if not setup.exists():
-        raise DeployError(f"{setup} was not written; check OutputBaseFilename in "
-                          f"{INSTALLER_SCRIPT.name}")
+        raise DeployError(f"{setup} was not written; see Inno Setup's output above")
     report("INSTALLER", {"setup": f"{setup}  ({size_mb(setup)})",
                          "test": "run it; Alternum should appear in the Start menu and in "
                                  "'Open with'"})
@@ -360,7 +370,7 @@ def deploy_macos(preset: str) -> Path:
     build_dir = ROOT / "build" / preset
     macdeployqt = find_tool(qt_bin_dir(read_cmake_cache(build_dir)), ("macdeployqt",),
                             "it comes with Qt")
-    name = f"{APP_NAME}-{project_version(preset)}-macos"
+    name = package_name(preset)
     target = fresh_dir(DIST_DIR / name)
     app = target / f"{APP_TITLE}.app"
     print(f"\n[deploy] {app}")
@@ -382,7 +392,7 @@ def deploy_macos(preset: str) -> Path:
 
 def installer_macos(preset: str, folder: Path) -> Path:
     """Packs `folder` (Alternum.app) into a .dmg with a link to drag it onto Applications."""
-    dmg = DIST_DIR / f"{APP_NAME}-{project_version(preset)}-macos.dmg"
+    dmg = DIST_DIR / f"{package_name(preset)}.dmg"
     print(f"\n[installer] {dmg}")
     applications = folder / "Applications"
     if not applications.exists():
@@ -417,7 +427,7 @@ def deploy_linux(preset: str) -> Path:
     build_dir = ROOT / "build" / preset
     qmake = find_tool(qt_bin_dir(read_cmake_cache(build_dir)), ("qmake6", "qmake"),
                       "it comes with Qt")
-    name = f"{APP_NAME}-{project_version(preset)}-linux-x86_64"
+    name = package_name(preset)
     appimage = DIST_DIR / f"{name}.AppImage"
     work = fresh_dir(DIST_DIR / f"{name}-work")
     print(f"\n[deploy] {appimage}")
