@@ -14,13 +14,13 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(alternum
-    VERSION 0.16.1
+    VERSION 0.18.2
     DESCRIPTION "Image viewer"
     HOMEPAGE_URL "https://github.com/kutaycoskuner/alternum"
     LANGUAGES CXX)
 
 # Date of this version, shown in Help > About; change it together with VERSION.
-set(ALTERNUM_UPDATED "2026-12-15")
+set(ALTERNUM_UPDATED "2026-12-16")
 
 # GitHub owner/name; the update check asks this repository for its newest release.
 set(ALTERNUM_REPOSITORY "kutaycoskuner/alternum")

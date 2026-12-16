@@ -95,13 +95,13 @@ Then, in PowerShell in the `alternum` folder:
 python scripts/tasks.py --deploy
 ```
 
-It builds the release version, then fills `dist/alternum-<version>-windows-x64/` with the exe, Qt's DLLs and plugins, and the other DLLs from MSYS2, and zips that folder. It lists every DLL it copies and ends with an `=== DEPLOYED ===` block naming the folder and the zip. Each run replaces the folder.
+It builds the release version, then fills `dist/alternum-<version>-win-x64-portable/` with the exe, Qt's DLLs and plugins, and the other DLLs from MSYS2, and zips that folder. It lists every DLL it copies and ends with an `=== DEPLOYED ===` block naming the folder and the zip. Each run replaces the folder.
 
 To use it as your default viewer, copy the folder somewhere it can stay, such as `%LOCALAPPDATA%\Programs\alternum`, so a rebuild doesn't replace it. Then, in Windows **Settings > Apps > Default apps**, search for each file type (`.jpg`, `.png`, `.gif`, ...) and choose `alternum.exe` with **Choose an app on your PC**. The installer below does this setup for you.
 
 ### Make an installer
 
-The installer is a single `alternum-<version>-windows-x64-setup.exe` that people can download and run, like any other Windows program.
+The installer is a single `alternum-<version>-win-x64-setup.exe` that people can download and run, like any other Windows program.
 
 - **Inno Setup**: a free tool that turns a folder into a setup program, from one script (`packaging/windows/alternum.iss`).
     - why: the zip from `--deploy` has to be unpacked by hand, and Windows doesn't know about it. A setup installs it properly and can be uninstalled.
@@ -125,7 +125,7 @@ The setup never makes Alternum the default viewer by itself; Windows leaves that
    ```powershell
    python scripts/tasks.py --installer
    ```
-   It runs `--deploy` first (folder and zip as above), then Inno Setup. It ends with an `=== INSTALLER ===` block naming `dist\alternum-<version>-windows-x64-setup.exe`. If Inno Setup isn't found, it stops before building and names the install command.
+   It runs `--deploy` first (folder and zip as above), then Inno Setup. It ends with an `=== INSTALLER ===` block naming `dist\alternum-<version>-win-x64-setup.exe`. If Inno Setup isn't found, it stops before building and names the install command.
 
 To change which file types it registers, edit the `Exts` list in `packaging/windows/alternum.iss`.
 
@@ -205,7 +205,7 @@ cd -
 python3 scripts/tasks.py --installer --preset release
 ```
 
-It ends with `=== DEPLOYED ===` and `dist/alternum-<version>-linux-x86_64.AppImage`. Start it with `chmod +x` and `./alternum-...AppImage`. Without FUSE on your system, set `APPIMAGE_EXTRACT_AND_RUN=1` first.
+It ends with `=== DEPLOYED ===` and `dist/alternum-<version>-linux-x64.AppImage`. Start it with `chmod +x` and `./alternum-...AppImage`. Without FUSE on your system, set `APPIMAGE_EXTRACT_AND_RUN=1` first.
 
 ## macOS (not tested yet)
 
@@ -236,7 +236,7 @@ It ends with `=== DEPLOYED ===` and `dist/alternum-<version>-linux-x86_64.AppIma
 python3 scripts/tasks.py --installer --preset release
 ```
 
-It ends with `=== INSTALLER ===` and `dist/alternum-<version>-macos.dmg`; `--deploy` alone gives `dist/alternum-<version>-macos/Alternum.app` and a zip of it. The bundle icon is made from `resources/icons/app.png` during the build, with the Mac's `sips` and `iconutil`; Finder lists Alternum in **Open With** for the image types in `packaging/macos/Info.plist.in`.
+It ends with `=== INSTALLER ===` and `dist/alternum-<version>-macos-universal.dmg`; `--deploy` alone gives `dist/alternum-<version>-macos-universal/Alternum.app` and a zip of it. The bundle icon is made from `resources/icons/app.png` during the build, with the Mac's `sips` and `iconutil`; Finder lists Alternum in **Open With** for the image types in `packaging/macos/Info.plist.in`.
 
 #### Opening it on a Mac (for testers)
 
@@ -286,6 +286,7 @@ ctest --preset dev-debug --verbose
 On Linux and macOS, use `--preset debug`.
 
 ## Changes
+- 2026-12-16 — package names end in a short platform tag: `win-x64` (setup, `-portable.zip`), `macos-universal`, `linux-x64`
 - 2026-12-16 — Linux AppImage and macOS dmg (`--installer` on each system), steps for opening the unsigned Mac app, and the release workflow that builds all packages
 - 2026-12-16 — Windows installer (`--installer`, Inno Setup); troubleshooting points to the standalone version and installer instead of "doesn't exist yet"
 - 2026-12-15 — `qt6-imageformats` moved from the optional extras into the install commands, so WebP files open
