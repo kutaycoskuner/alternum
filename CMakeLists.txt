@@ -14,7 +14,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(alternum
-    VERSION 0.18.2
+    VERSION 0.18.3
     DESCRIPTION "Image viewer"
     HOMEPAGE_URL "https://github.com/kutaycoskuner/alternum"
     LANGUAGES CXX)

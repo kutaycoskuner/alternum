@@ -256,8 +256,32 @@ It ends with `=== INSTALLER ===` and `dist/alternum-<version>-macos-universal.dm
   git push origin v0.17.0
   ```
   The same three jobs run, then a GitHub Release with all files is created for the tag. Help > About > Check for updates finds it there.
+    - a first job stops the run when the tag doesn't match `VERSION` (e.g. `v0.18.2` on an older commit that still says 0.16.1), so no release gets files with the wrong version; tag the merged `main` after `git pull`
+    - if the release already exists (made by hand on GitHub, or by an earlier run of the tag), the run replaces its files and keeps its title and notes; files with other names stay, so delete wrong ones on the release page
 
 The repository is private, so only people with access can download artifacts and releases; to let someone test, download the file and send it yourself. macOS machines use the free Actions minutes ten times as fast, so a full run costs about 100 minutes of the monthly allowance.
+
+## Version and release
+
+Every place that shows or carries the version. `hand` places change on every version bump; `derived` places read `VERSION` from `CMakeLists.txt` during the build and only need checking (see the `version-bump` skill).
+
+| Place | What is there | Set by |
+|---|---|---|
+| `CMakeLists.txt` | `project(... VERSION x.y.z)`: the main source | hand |
+| `CMakeLists.txt` | `ALTERNUM_UPDATED`: the date shown as "last update" in About | hand, with every bump |
+| `README.md` | the `Version-x.y.z` badge | hand |
+| `_documentation/log.md` | the entry `[x.y.z]` (local notes, not in git) | hand |
+| git tag | `vx.y.z` on the commit that holds the version; `release.yml` stops when they differ | hand |
+| Help > About, `alternum --version` | `ALTERNUM_VERSION`, passed by `src/CMakeLists.txt` | derived |
+| `alternum.exe` file properties | VERSIONINFO in `src/alternum.rc.in` | derived |
+| macOS bundle | `Info.plist` from `packaging/macos/Info.plist.in` | derived |
+| package and setup names, Windows setup version | `scripts/tasks.py` reads the build's `CMakeCache.txt`; passes it to `alternum.iss` | derived |
+
+To check a bump, search for the old version; nothing outside the log should be left:
+
+```powershell
+git grep -n "0.18.2"
+```
 
 ## Troubleshooting
 
@@ -286,6 +310,8 @@ ctest --preset dev-debug --verbose
 On Linux and macOS, use `--preset debug`.
 
 ## Changes
+- 2026-12-16 — Version and release: every place that shows the version, set by hand or derived from `CMakeLists.txt`
+- 2026-12-16 — release workflow: checks that the tag matches `VERSION`, and updates the files of a release that already exists instead of failing
 - 2026-12-16 — package names end in a short platform tag: `win-x64` (setup, `-portable.zip`), `macos-universal`, `linux-x64`
 - 2026-12-16 — Linux AppImage and macOS dmg (`--installer` on each system), steps for opening the unsigned Mac app, and the release workflow that builds all packages
 - 2026-12-16 — Windows installer (`--installer`, Inno Setup); troubleshooting points to the standalone version and installer instead of "doesn't exist yet"
