@@ -192,7 +192,7 @@ def project_version(preset: str) -> str:
 
 
 def package_name(preset: str, suffix: str = "") -> str:
-    """alternum-<version>-<platform tag><suffix>, e.g. alternum-0.18.2-win-x64-setup."""
+    """alternum-<version>-<platform tag><suffix>, e.g. alternum-<version>-win-x64-setup."""
     platform = "linux" if sys.platform.startswith("linux") else sys.platform
     return f"{APP_NAME}-{project_version(preset)}-{PLATFORM_TAGS[platform]}{suffix}"
 
