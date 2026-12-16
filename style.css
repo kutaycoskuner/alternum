@@ -1,0 +1,223 @@
+/* ---------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
+     last update     : 2026-12-16
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   ---------------------------------------------------------------------------------------
+   style.css : the download page in the app's dark theme.
+   The colours are the app's own (resources/styles/dark.qss on main); keep them in step. */
+
+:root {
+    --background: #121212;
+    --raised: #161616;
+    --hover: #202020;
+    --line: #2c2c2c;
+    --text: #ebf4f1;
+    --dimmed: #8a8f8e;
+    --accent: #06b4ba;
+    --radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+main,
+.hero,
+footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* header */
+
+.hero {
+    padding-top: 64px;
+    padding-bottom: 24px;
+    text-align: center;
+}
+
+.logo {
+    width: 128px;
+    height: 128px;
+}
+
+h1 {
+    margin: 16px 0 0;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.tagline {
+    margin: 4px 0 0;
+    color: var(--dimmed);
+    font-size: 18px;
+}
+
+.intro {
+    max-width: 560px;
+    margin: 20px auto 0;
+}
+
+/* sections */
+
+section {
+    margin-top: 48px;
+}
+
+h2 {
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* download cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.detail {
+    margin: 0 0 4px;
+    color: var(--dimmed);
+    font-size: 14px;
+}
+
+.button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    color: var(--text);
+    background: var(--hover);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-weight: 600;
+}
+
+.button:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+}
+
+.button.primary {
+    border-color: var(--accent);
+}
+
+.button.primary:hover {
+    background: var(--accent);
+    color: var(--background);
+}
+
+.size {
+    color: var(--dimmed);
+    font-weight: 400;
+    font-size: 14px;
+}
+
+.button.primary:hover .size {
+    color: var(--background);
+}
+
+.note {
+    margin: 4px 0 0;
+    color: var(--dimmed);
+    font-size: 13px;
+}
+
+.release-line {
+    margin-top: 16px;
+    color: var(--dimmed);
+    text-align: center;
+}
+
+/* features and shortcuts */
+
+.features {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.features li {
+    margin: 6px 0;
+}
+
+.features li::marker {
+    color: var(--accent);
+}
+
+.keys {
+    border-collapse: collapse;
+}
+
+.keys td {
+    padding: 6px 16px 6px 0;
+    vertical-align: top;
+}
+
+kbd,
+code {
+    padding: 1px 6px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: Consolas, "SF Mono", Menlo, monospace;
+    font-size: 13px;
+}
+
+/* footer */
+
+footer {
+    margin-top: 64px;
+    padding-top: 16px;
+    padding-bottom: 32px;
+    border-top: 1px solid var(--line);
+    color: var(--dimmed);
+    font-size: 14px;
+    text-align: center;
+}
+
+footer p {
+    margin: 8px 0 0;
+}

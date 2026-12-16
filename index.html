@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- ---------------------------------------------------------------------------------------
+  author          : Kutay Coskuner
+  ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
+  last update     : 2026-12-16
+  disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                    Check outputs before relying on them.
+---------------------------------------------------------------------------------------- -->
+<!-- index.html : alternum's download page (kutaycoskuner.github.io/alternum).
+     The download buttons start at the releases page; releases.js points them at the
+     newest release's files, matched by the data-suffix of each button. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alternum: a fast, minimal image viewer</title>
+    <meta name="description" content="Alternum is a fast, minimal image viewer for Windows, macOS and Linux: browse a folder, zoom, rotate, crop, draw and play animated GIFs in a frameless dark window.">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="releases.js" defer></script>
+</head>
+<body>
+    <header class="hero">
+        <img class="logo" src="icon.png" alt="Alternum's icon: an octopus inside a diamond frame" width="128" height="128">
+        <h1>Alternum</h1>
+        <p class="tagline">A fast, minimal image viewer</p>
+        <p class="intro">Browse a folder, zoom, rotate, crop, draw and play animated GIFs in a frameless dark window. Free and open source.</p>
+    </header>
+
+    <main>
+        <section class="downloads" aria-labelledby="download-title">
+            <h2 id="download-title">Download</h2>
+            <div class="cards">
+                <article class="card">
+                    <h3>Windows</h3>
+                    <p class="detail">Windows 10 and 11, 64-bit</p>
+                    <a class="button primary" data-suffix="-win-x64-setup.exe" href="https://github.com/kutaycoskuner/alternum/releases">Installer<span class="size"></span></a>
+                    <a class="button" data-suffix="-win-x64-portable.zip" href="https://github.com/kutaycoskuner/alternum/releases">Portable zip<span class="size"></span></a>
+                    <p class="note">The installer adds Alternum to the Start menu and to "Open with". Windows may warn on the first run: click More info &rarr; Run anyway.</p>
+                </article>
+                <article class="card">
+                    <h3>macOS</h3>
+                    <p class="detail">Apple Silicon and Intel</p>
+                    <a class="button primary" data-suffix="-macos-universal.dmg" href="https://github.com/kutaycoskuner/alternum/releases">Disk image (.dmg)<span class="size"></span></a>
+                    <p class="note">Drag Alternum onto Applications. On the first start, open System Settings &rarr; Privacy &amp; Security and click Open Anyway.</p>
+                </article>
+                <article class="card">
+                    <h3>Linux</h3>
+                    <p class="detail">x86-64, most distributions</p>
+                    <a class="button primary" data-suffix="-linux-x64.AppImage" href="https://github.com/kutaycoskuner/alternum/releases">AppImage<span class="size"></span></a>
+                    <p class="note">One file, nothing to install: make it executable (<code>chmod +x</code>) and start it.</p>
+                </article>
+            </div>
+            <p class="release-line">
+                <span id="version">Latest release</span> &middot;
+                <a href="https://github.com/kutaycoskuner/alternum/releases">All releases</a> &middot;
+                <a href="https://github.com/kutaycoskuner/alternum">Source code</a>
+            </p>
+        </section>
+
+        <section aria-labelledby="features-title">
+            <h2 id="features-title">Features</h2>
+            <ul class="features">
+                <li>Opens PNG, JPEG, WebP, GIF, BMP, TIFF, SVG and the other formats Qt reads</li>
+                <li>Browses the other images in the folder, in the order your file manager shows them</li>
+                <li>Zoom with the mouse wheel, pan by dragging, fit to window or actual size</li>
+                <li>Rotates the view in 90-degree steps</li>
+                <li>Plays animated GIF and WebP files, with pause</li>
+                <li>Searches the folder's images by name</li>
+                <li>Renames the file in place</li>
+                <li>Draws lines and rectangles in five colours, crops, undoes</li>
+                <li>Saving always asks: as a copy next to the original, or over it</li>
+                <li>Copies the image or its file path</li>
+                <li>Hold <kbd>Ctrl</kbd>+<kbd>/</kbd> to see every shortcut</li>
+                <li>Frameless dark window; the top row shows name, resolution and file size</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="keys-title">
+            <h2 id="keys-title">Shortcuts</h2>
+            <table class="keys">
+                <tbody>
+                    <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Previous / next image in the folder</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> <kbd>Ctrl</kbd>+<kbd>-</kbd></td><td>Zoom in / out</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Fit to window</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>[</kbd> <kbd>Ctrl</kbd>+<kbd>]</kbd></td><td>Rotate left / right</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Search the folder by name</td></tr>
+                    <tr><td><kbd>F2</kbd></td><td>Rename the file</td></tr>
+                    <tr><td><kbd>P</kbd> <kbd>U</kbd> <kbd>C</kbd></td><td>Pen, rectangle, crop</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the edits</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://github.com/kutaycoskuner/alternum/issues/new?template=bug_report.yml">Report a bug</a> &middot;
+        <a href="https://github.com/kutaycoskuner/alternum/issues/new?template=feature_request.yml">Request a feature</a> &middot;
+        <a href="https://github.com/kutaycoskuner/alternum/blob/main/LICENSE">MIT License</a>
+        <p>&copy; 2026 Kutay Coskuner</p>
+    </footer>
+</body>
+</html>
