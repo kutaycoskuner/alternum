@@ -73,7 +73,7 @@ jobs:
           export PATH="$PATH:/c/Program Files (x86)/Inno Setup 6"
           python scripts/tasks.py --installer --preset release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: alternum-windows
           path: |
@@ -116,7 +116,7 @@ jobs:
       - name: Build the dmg
         run: python3 scripts/tasks.py --installer --preset release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: alternum-macos
           path: dist/*.dmg
@@ -175,7 +175,7 @@ jobs:
       - name: Build the AppImage
         run: python3 scripts/tasks.py --installer --preset release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: alternum-linux
           path: dist/*.AppImage
@@ -189,7 +189,7 @@ jobs:
     permissions:
       contents: write     # creating the Release is the one write in this workflow
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: files
           merge-multiple: true
