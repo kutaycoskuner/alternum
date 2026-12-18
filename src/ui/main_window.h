@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-16
+//   last update     : 2026-12-18
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -9,7 +9,7 @@
 // open dialog, drag and drop, previous / next image in the folder, renaming the file (F2),
 // the drawing and crop tools with their floating toolbar, saving edits (as a copy or over
 // the original, always asked), the Ctrl+/ shortcut list, resizing from the window edges,
-// and a faded icon with how to start while no image is open.
+// and the empty window's content (ui/empty_hint) while no image is open.
 
 #pragma once
 
@@ -19,6 +19,7 @@
 #include <QMainWindow>
 
 class EditToolbar;
+class EmptyHint;
 class SearchPopup;
 class ShortcutOverlay;
 class QAction;
@@ -74,6 +75,11 @@ private:
     bool saveEdits(bool offerDiscard);
     /// Whether the current image may be left: no edits, or they were saved or dropped.
     bool confirmLeave();
+    /// The thickness dot, and which of thinner / thicker are possible.
+    void updateSizeActions();
+    /// Puts thickness, rotation and the shortcut list on their keys in the active keyboard
+    /// layout (ui/keyboard_layout), and updates the texts that name them.
+    void updateLayoutShortcuts();
     /// Writes the edited image to `target`; says why on failure.
     bool writeEdited(const QString &target);
     void placeFloatingWidgets();
@@ -88,17 +94,25 @@ private:
     ImageView *m_view = nullptr;     // owned by the window (central widget)
     EditToolbar *m_editToolbar = nullptr;    // owned by the window; floats over the view
     ShortcutOverlay *m_shortcuts = nullptr;  // owned by the window; shown while Ctrl+/ is held
-    QWidget *m_emptyHint = nullptr;  // owned by the view; icon and hint until an image opens
+    EmptyHint *m_emptyHint = nullptr;  // owned by the view; shown until an image opens
     QAction *m_copyImage = nullptr;
     QAction *m_copyPath = nullptr;
     QList<QAction *> m_imageActions;  // enabled once an image is shown
     QList<QAction *> m_folderActions;  // enabled when the folder has other images
     QList<QAction *> m_editActions;    // tools and colours: enabled for still images
     QAction *m_pause = nullptr;        // enabled for animations only
-    QActionGroup *m_tools = nullptr;   // pen, rectangle, crop: at most one checked
+    QActionGroup *m_tools = nullptr;   // the drawing tools and crop: at most one checked
     QAction *m_pen = nullptr;
+    QAction *m_line = nullptr;
     QAction *m_rectangle = nullptr;
+    QAction *m_text = nullptr;
     QAction *m_crop = nullptr;
+    QAction *m_thinner = nullptr;
+    QAction *m_normalSize = nullptr;   // its icon, a dot, shows the thickness
+    QAction *m_thicker = nullptr;
+    Qt::Key m_listKey = Qt::Key_Slash;  // with Ctrl: the shortcut list
+    QAction *m_rotateLeft = nullptr;
+    QAction *m_rotateRight = nullptr;
     QAction *m_undo = nullptr;
     QAction *m_save = nullptr;
     QString m_currentPath;

@@ -13,7 +13,7 @@
 </p>
 
 <p align="right">
-    <img alt="Version" src="https://img.shields.io/badge/Version-0.18.4-06b4ba" />
+    <img alt="Version" src="https://img.shields.io/badge/Version-0.19.0-06b4ba" />
     <a href="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml"><img alt="Build" src="https://github.com/kutaycoskuner/alternum/actions/workflows/build.yml/badge.svg" /></a>
     <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-243746" />
     <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6.5%2B-41cd52" />
@@ -34,8 +34,8 @@
 - search the folder's images by name (`Ctrl+K`); search by similar image is planned
 - copy the image or its file path
 - rename the file in place (`F2`)
-- draw lines and rectangles in 5 colours, crop, undo; saving always asks: as a copy (`<name>-edited`) or over the original
-- hold `Ctrl+/` to see every shortcut; the empty window shows a faded octopus and how to start
+- draw freehand, straight lines and rectangles, write text, in 5 colours and 7 thicknesses; crop, undo; saving always asks: as a copy (`<name>-edited`) or over the original
+- hold `Ctrl+/` to see every shortcut; the empty window shows the list too, below a faded octopus
 - frameless dark window in the style of VS Code; the top row shows name, resolution and file size
 - Help > About: version, last update, Qt, compiler and system in a table; links to the source, releases, docs, bug reports and feature requests; checks GitHub for a newer release (only when you click)
 
@@ -46,21 +46,27 @@
 | `Ctrl++` / `Ctrl+-` | Zoom in / out |
 | `Ctrl+0` | Fit to window |
 | `Ctrl+1` | Actual size |
-| `Ctrl+[` / `Ctrl+]` | Rotate left / right |
+| `Ctrl+[` / `Ctrl+]` | Rotate left / right (Turkish Q: `Ctrl+Ğ` / `Ctrl+Ü`) |
 | `Space` | Pause or resume an animation |
 | `Ctrl+C` | Copy the image as shown, with drawings and crop (the current frame of an animation) |
 | `Ctrl+Shift+C` | Copy the file path |
 | `Ctrl+K` | Search the folder's images by name |
 | `F2` | Rename the file |
-| `P` / `U` | Pen / rectangle tool |
+| `P` / `L` / `U` | Pen / straight line / rectangle tool |
+| `Shift` (hold) | With the pen or line: one straight line from its start, in 15° steps |
+| Click, `Ctrl`+click | With the pen or line: connect two points at any angle; more `Ctrl`+clicks continue from the last point |
+| `T` | Text tool: click and type, or drag to set the size; `Enter` or a click elsewhere places it, `Shift+Enter` starts a new line |
+| `[` / `]` | Thinner / thicker lines, smaller / larger text (Turkish Q: `Ğ` / `Ü`); also buttons on the toolbar |
 | `1` - `5` | Drawing colour: red, yellow, green, teal, white |
 | `C` | Crop tool: drag a frame, `Enter` or ✓ crops |
-| `Esc` | Cancel the crop frame, then leave the tool |
-| `Ctrl+Z` | Undo a drawing or crop |
+| `Esc` | Cancel the crop frame or text, then leave the tool |
+| `Ctrl+Z` | Undo a drawing, text or crop |
 | `Ctrl+S` | Save the edits: as a copy or over the original |
-| `Ctrl+/` (hold) | Show all shortcuts; on a Turkish keyboard `Ctrl+Shift+7` |
+| `Ctrl+/` (hold) | Show all shortcuts (Turkish Q: `Ctrl+.` or `Ctrl+Shift+7`) |
 | `F1` | About alternum |
 | `Ctrl+Q` | Exit |
+
+`[`, `]` and `/` stand for the keys at their place on a US keyboard: the two right of `P`, and the one left of the right `Shift`. The menus and the `Ctrl+/` list show which keys those are in your keyboard layout (on Linux and macOS: Turkish Q and US only).
 
 Previous / next arrows also appear when the mouse is near the left or right edge of the image.
 
@@ -174,7 +180,7 @@ alternum/
 │   │   ├── app.png, app.ico        # generated: black art on a white rim with shadow (window, .exe)
 │   │   ├── app-small.png           # generated: the head only, for 16-32 px (taskbar)
 │   │   ├── app-light.png           # generated: white art for the dark UI (title bar, About)
-│   │   └── *.svg                   # window buttons and arrows
+│   │   └── *.svg                   # window buttons, arrows and tools
 │   └── styles/dark.qss             # every colour of the dark theme
 ├── scripts/
 │   ├── tasks.py                    # configure, build, test, run, deploy, installer

@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------------------
 #   author          : Kutay Coskuner
 #   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-#   last update     : 2026-12-15
+#   last update     : 2026-12-18
 #   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 #                     Check outputs before relying on them.
 # -----------------------------------------------------------------------------------------
@@ -34,3 +34,7 @@ add_test(NAME file_rename COMMAND test_file_rename)
 qt_add_executable(test_image_edit test_image_edit.cpp)
 target_link_libraries(test_image_edit PRIVATE alternum_core Qt6::Test alternum_warnings)
 add_test(NAME image_edit COMMAND test_image_edit)
+if(UNIX AND NOT APPLE)
+    # Text needs a QGuiApplication; offscreen lets it start without a display (CI).
+    set_tests_properties(image_edit PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()

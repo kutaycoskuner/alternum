@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-18
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -32,8 +32,12 @@ inline constexpr char kCloseIcon[] = ":/icons/close.svg";
 inline constexpr char kChevronLeftIcon[] = ":/icons/chevron-left.svg";
 inline constexpr char kChevronRightIcon[] = ":/icons/chevron-right.svg";
 inline constexpr char kPenIcon[] = ":/icons/pen.svg";
+inline constexpr char kLineIcon[] = ":/icons/line.svg";
+inline constexpr char kTextIcon[] = ":/icons/text.svg";
 inline constexpr char kRectangleIcon[] = ":/icons/rectangle.svg";
 inline constexpr char kCropIcon[] = ":/icons/crop.svg";
+inline constexpr char kThinnerIcon[] = ":/icons/thinner.svg";
+inline constexpr char kThickerIcon[] = ":/icons/thicker.svg";
 inline constexpr char kUndoIcon[] = ":/icons/undo.svg";
 inline constexpr char kCheckIcon[] = ":/icons/check.svg";
 
@@ -57,5 +61,8 @@ void apply(QApplication &app);
 
 /// A small filled square in `color`, for colour buttons and menu entries.
 QIcon colorSwatch(const QColor &color);
+
+/// A dot that grows with `step` (0 to `steps` - 1), for the thickness button.
+QIcon sizeDot(int step, int steps);
 
 }  // namespace theme

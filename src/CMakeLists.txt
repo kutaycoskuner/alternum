@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------------------
 #   author          : Kutay Coskuner
 #   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-#   last update     : 2026-12-16
+#   last update     : 2026-12-18
 #   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 #                     Check outputs before relying on them.
 # -----------------------------------------------------------------------------------------
@@ -30,6 +30,8 @@ qt_add_executable(alternum
     main.cpp
     ui/image_view.cpp
     ui/image_view.h
+    ui/keyboard_layout.cpp
+    ui/keyboard_layout.h
     ui/main_window.cpp
     ui/main_window.h
     ui/about_dialog.cpp
@@ -44,6 +46,10 @@ qt_add_executable(alternum
     ui/search_popup.h
     ui/edit_toolbar.cpp
     ui/edit_toolbar.h
+    ui/empty_hint.cpp
+    ui/empty_hint.h
+    ui/shortcut_list.cpp
+    ui/shortcut_list.h
     ui/shortcut_overlay.cpp
     ui/shortcut_overlay.h)
 # Icons and stylesheet compiled into the exe; BASE turns resources/icons/app.png into
@@ -61,11 +67,15 @@ qt_add_resources(alternum "assets"
         ${ASSETS}/icons/chevron-right.svg
         ${ASSETS}/icons/close.svg
         ${ASSETS}/icons/crop.svg
+        ${ASSETS}/icons/line.svg
         ${ASSETS}/icons/maximize.svg
         ${ASSETS}/icons/minimize.svg
         ${ASSETS}/icons/pen.svg
         ${ASSETS}/icons/rectangle.svg
         ${ASSETS}/icons/restore.svg
+        ${ASSETS}/icons/text.svg
+        ${ASSETS}/icons/thicker.svg
+        ${ASSETS}/icons/thinner.svg
         ${ASSETS}/icons/undo.svg
         ${ASSETS}/styles/dark.qss)
 if(WIN32)

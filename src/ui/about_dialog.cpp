@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-18
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -26,6 +26,7 @@
 #include <QUrlQuery>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -80,6 +81,22 @@ QString linkHtml(const QUrl &url, const QString &text)
 {
     return QString("<a href=\"%1\">%2</a>")
         .arg(url.toString(QUrl::FullyEncoded).toHtmlEscaped(), text.toHtmlEscaped());
+}
+
+/// Enlarges an open dialog when its content needs more room; Qt doesn't do that by itself,
+/// it squeezes the content instead.
+void growToFit(QDialog *dialog)
+{
+    if (!dialog->isVisible())
+        return;  // sized when it opens
+    QLayout *layout = dialog->layout();
+    layout->activate();
+    const QSize wanted = layout->totalSizeHint();
+    const int width = std::max(dialog->width(), wanted.width());
+    // The status text wraps, so the height depends on the width.
+    const int height = layout->hasHeightForWidth() ? layout->totalHeightForWidth(width)
+                                                   : wanted.height();
+    dialog->resize(width, std::max(dialog->height(), height));
 }
 }  // namespace
 
@@ -198,9 +215,11 @@ AboutDialog::AboutDialog(QWidget *parent)
 void AboutDialog::checkForUpdates()
 {
     m_check->setEnabled(false);
+    m_check->show();
     m_download->hide();
     m_status->setText(tr("Checking for updates..."));
     m_status->show();
+    growToFit(this);
     m_checker->check();
 }
 
@@ -214,7 +233,9 @@ void AboutDialog::showResult(const UpdateResult &result)
     case UpdateResult::Status::UpdateAvailable:
         m_status->setText(tr("Version %1 is available.").arg(result.latestVersion));
         m_downloadUrl = result.url;
+        // Download takes the place of the check, so the button row never gets wider.
         m_download->setVisible(!m_downloadUrl.isEmpty());
+        m_check->setVisible(m_downloadUrl.isEmpty());
         break;
     case UpdateResult::Status::NoReleases:
         m_status->setText(tr("No releases have been published yet."));
@@ -223,4 +244,5 @@ void AboutDialog::showResult(const UpdateResult &result)
         m_status->setText(tr("Could not check for updates: %1").arg(result.message));
         break;
     }
+    growToFit(this);
 }
