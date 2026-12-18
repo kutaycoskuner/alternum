@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-16
+//   last update     : 2026-12-18
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -22,6 +22,8 @@
 #include "core/image_loader.h"
 #include "ui/about_dialog.h"
 #include "ui/edit_toolbar.h"
+#include "ui/empty_hint.h"
+#include "ui/keyboard_layout.h"
 #include "ui/search_popup.h"
 #include "ui/shortcut_overlay.h"
 #include "ui/theme.h"
@@ -38,18 +40,16 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageWriter>
+#include <QInputMethod>
 #include <QKeyEvent>
 #include <QKeySequence>
-#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
-#include <QPainter>
 #include <QPushButton>
 #include <QUrl>
-#include <QVBoxLayout>
 #include <QWindow>
 
 #include <algorithm>
@@ -59,49 +59,6 @@ constexpr QSize kInitialSize{1024, 720};
 constexpr int kResizeMargin = 5;  // px around the content that resize the window
 constexpr int kFloatingGap = 8;   // px between the title bar and a floating toolbar
 constexpr int kSaveQuality = 95;  // JPEG and WebP quality of saved edits
-constexpr int kEmptyIconSize = 160;         // px, the faded icon of the empty window
-constexpr qreal kEmptyIconOpacity = 0.25;   // a watermark, not a button
-
-/// The app icon at `size` px and `opacity`, for a sharp result on high-DPI screens.
-QPixmap fadedIcon(int size, qreal opacity, qreal ratio)
-{
-    const QPixmap icon = QPixmap(theme::kAppIconLight)
-                             .scaled(QSize(size, size) * ratio, Qt::KeepAspectRatio,
-                                     Qt::SmoothTransformation);
-    QPixmap faded(icon.size());
-    faded.fill(Qt::transparent);
-    QPainter painter(&faded);
-    painter.setOpacity(opacity);
-    painter.drawPixmap(0, 0, icon);
-    painter.end();
-    faded.setDevicePixelRatio(ratio);
-    return faded;
-}
-
-/// The empty window's centre: faded icon and how to start. Clicks and drops pass through.
-QWidget *createEmptyHint(QWidget *area)
-{
-    auto *hint = new QWidget(area);
-    hint->setAttribute(Qt::WA_TransparentForMouseEvents);
-    auto *icon = new QLabel(hint);
-    icon->setPixmap(fadedIcon(kEmptyIconSize, kEmptyIconOpacity, area->devicePixelRatioF()));
-    icon->setAlignment(Qt::AlignCenter);
-    // NativeText: "Ctrl+O" on Windows and Linux, the Command key symbols on macOS.
-    const QString open = QKeySequence(QKeySequence::Open).toString(QKeySequence::NativeText);
-    const QString list = QKeySequence(Qt::CTRL | Qt::Key_Slash).toString(QKeySequence::NativeText);
-    auto *text = new QLabel(QObject::tr("Open an image with %1, or drop one here\n"
-                                        "Hold %2 to see all shortcuts").arg(open, list), hint);
-    text->setObjectName("EmptyHint");
-    text->setAlignment(Qt::AlignCenter);
-    auto *column = new QVBoxLayout(hint);
-    column->addWidget(icon);
-    column->addSpacing(12);
-    column->addWidget(text);
-
-    auto *centre = new QVBoxLayout(area);
-    centre->addWidget(hint, 0, Qt::AlignCenter);
-    return hint;
-}
 
 /// The first local file in a drag, or an empty string (e.g. for a web link).
 QString firstLocalFile(const QMimeData *data)
@@ -147,7 +104,11 @@ MainWindow::MainWindow(QWidget *parent)
     resize(kInitialSize);
     createMenus();
     setTitle(QString());
-    m_emptyHint = createEmptyHint(m_view->viewport());
+    m_emptyHint = new EmptyHint(m_view->viewport());
+    // After every other shortcut is set, so a key that is taken can be found.
+    updateLayoutShortcuts();
+    connect(QGuiApplication::inputMethod(), &QInputMethod::localeChanged, this,
+            &MainWindow::updateLayoutShortcuts);
     connect(m_search, &SearchPopup::imageChosen, this, &MainWindow::openImage);
     connect(m_titleBar, &TitleBar::renameRequested, this, &MainWindow::renameCurrent);
     connect(m_view, &ImageView::toolChanged, this, &MainWindow::syncTool);
@@ -199,17 +160,17 @@ void MainWindow::openImage(const QString &path)
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
-    // Held Ctrl+/ shows the shortcut list. On a Turkish keyboard "/" is Shift+7, so
-    // Ctrl+Shift+7 counts too; the "/" of the number pad also works.
+    // Held Ctrl+/ shows the shortcut list: the key at that place in any layout (Ctrl+. on
+    // Turkish Q) or the character itself (Ctrl+Shift+7 there, or the number pad).
     const bool press = event->type() == QEvent::KeyPress;
     if ((press || event->type() == QEvent::KeyRelease) && isActiveWindow()) {
         const auto *key = static_cast<QKeyEvent *>(event);
         const Qt::KeyboardModifiers mods = key->modifiers();
-        const bool slash = key->key() == Qt::Key_Slash
+        const bool slash = key->key() == m_listKey || key->key() == Qt::Key_Slash
                            || (key->key() == Qt::Key_7 && (mods & Qt::ShiftModifier));
         if (press && slash && (mods & Qt::ControlModifier)) {
             if (!key->isAutoRepeat())
-                m_shortcuts->showFor(m_titleBar->menuBar());
+                m_shortcuts->showFor(m_titleBar->menuBar(), QKeySequence(Qt::CTRL | m_listKey));
             return true;
         }
         if (!press && m_shortcuts->isVisible() && !key->isAutoRepeat()
@@ -324,10 +285,9 @@ void MainWindow::createMenus()
     m_pause->setCheckable(true);
     m_pause->setEnabled(false);
     view->addSeparator();
-    m_imageActions << view->addAction(tr("Rotate &left"), QKeySequence(tr("Ctrl+[")), m_view,
-                                      &ImageView::rotateLeft);
-    m_imageActions << view->addAction(tr("Rotate &right"), QKeySequence(tr("Ctrl+]")), m_view,
-                                      &ImageView::rotateRight);
+    m_rotateLeft = view->addAction(tr("Rotate &left"), m_view, &ImageView::rotateLeft);
+    m_rotateRight = view->addAction(tr("Rotate &right"), m_view, &ImageView::rotateRight);
+    m_imageActions << m_rotateLeft << m_rotateRight;
     view->addSeparator();
     m_folderActions << view->addAction(tr("&Previous image"), QKeySequence(Qt::Key_Left), this,
                                        [this] { showNeighbour(-1); });
@@ -367,8 +327,33 @@ void MainWindow::createEditActions(QMenu *selection, QMenu *draw)
     };
     m_crop = addTool(selection, theme::kCropIcon, tr("&Crop"), Qt::Key_C, ImageView::Tool::Crop);
     m_pen = addTool(draw, theme::kPenIcon, tr("&Pen"), Qt::Key_P, ImageView::Tool::Pen);
+    m_line = addTool(draw, theme::kLineIcon, tr("&Line"), Qt::Key_L, ImageView::Tool::Line);
     m_rectangle = addTool(draw, theme::kRectangleIcon, tr("&Rectangle"), Qt::Key_U,
                           ImageView::Tool::Rectangle);
+    m_text = addTool(draw, theme::kTextIcon, tr("&Text"), Qt::Key_T, ImageView::Tool::Text);
+    m_line->setToolTip(tr("Line (L): drag, or click and Ctrl+click to connect two points; "
+                          "Shift snaps to 15° steps"));
+    m_text->setToolTip(tr("Text (T): click and type, or drag to set the size"));
+    draw->addSeparator();
+
+    const auto addSize = [this, draw](const QString &text, const QString &tip, auto newStep) {
+        QAction *action = draw->addAction(text);
+        action->setToolTip(tip);
+        connect(action, &QAction::triggered, m_view,
+                [this, newStep] { m_view->setSizeStep(newStep(m_view->sizeStep())); });
+        return action;
+    };
+    // Shortcuts and tooltips of these two: updateLayoutShortcuts().
+    m_thinner = addSize(tr("T&hinner"), QString(),
+                        [](int step) { return step - 1; });
+    m_thinner->setIcon(QIcon(theme::kThinnerIcon));
+    m_normalSize = addSize(tr("&Normal thickness"), tr("Thickness; click for normal"),
+                           [](int) { return kNormalSizeStep; });
+    m_thicker = addSize(tr("Thic&ker"), QString(),
+                        [](int step) { return step + 1; });
+    m_thicker->setIcon(QIcon(theme::kThickerIcon));
+    connect(m_view, &ImageView::sizeStepChanged, this, &MainWindow::updateSizeActions);
+    updateSizeActions();
     draw->addSeparator();
 
     auto *colors = new QActionGroup(this);  // exactly one checked
@@ -393,14 +378,18 @@ void MainWindow::createEditActions(QMenu *selection, QMenu *draw)
     done->setToolTip(tr("Done: apply the crop (Enter), leave the tool"));
     connect(done, &QAction::triggered, m_view, &ImageView::finishTool);
 
-    m_editToolbar->setActionGroups({{m_pen, m_rectangle, m_crop}, colorActions, {m_undo, done}});
+    m_editToolbar->setActionGroups({{m_pen, m_line, m_rectangle, m_text, m_crop},
+                                    colorActions, {m_thinner, m_normalSize, m_thicker},
+                                    {m_undo, done}});
 }
 
 void MainWindow::syncTool(ImageView::Tool tool)
 {
     const QList<std::pair<QAction *, ImageView::Tool>> tools = {
         {m_pen, ImageView::Tool::Pen},
+        {m_line, ImageView::Tool::Line},
         {m_rectangle, ImageView::Tool::Rectangle},
+        {m_text, ImageView::Tool::Text},
         {m_crop, ImageView::Tool::Crop}};
     for (const auto &[action, kind] : tools)
         action->setChecked(kind == tool);
@@ -408,23 +397,72 @@ void MainWindow::syncTool(ImageView::Tool tool)
     placeFloatingWidgets();
 }
 
+void MainWindow::updateSizeActions()
+{
+    const int step = m_view->sizeStep();
+    const bool editable = m_view->canEdit();
+    m_normalSize->setIcon(theme::sizeDot(step, int(kSizeSteps.size())));
+    m_normalSize->setEnabled(editable);
+    m_thinner->setEnabled(editable && step > 0);
+    m_thicker->setEnabled(editable && step < int(kSizeSteps.size()) - 1);
+}
+
+void MainWindow::updateLayoutShortcuts()
+{
+    struct Binding
+    {
+        QAction *action;
+        Qt::KeyboardModifiers modifiers;
+        Qt::Key key;       // what the active layout has at this position
+        Qt::Key fallback;  // when another action uses that key already
+    };
+    const LayoutKeys keys = layoutKeys();
+    const QList<Binding> bindings = {
+        {m_thinner, Qt::NoModifier, keys.left, Qt::Key_BracketLeft},
+        {m_thicker, Qt::NoModifier, keys.right, Qt::Key_BracketRight},
+        {m_rotateLeft, Qt::ControlModifier, keys.left, Qt::Key_BracketLeft},
+        {m_rotateRight, Qt::ControlModifier, keys.right, Qt::Key_BracketRight}};
+    for (const Binding &binding : bindings)
+        binding.action->setShortcut(QKeySequence());  // their old keys don't count as taken
+
+    const QList<QAction *> actions = findChildren<QAction *>();
+    for (const Binding &binding : bindings) {
+        const QKeySequence wanted(QKeyCombination(binding.modifiers, binding.key));
+        const bool taken = std::any_of(actions.begin(), actions.end(), [&](const QAction *action) {
+            return action->shortcuts().contains(wanted);
+        });
+        binding.action->setShortcut(
+            taken ? QKeySequence(QKeyCombination(binding.modifiers, binding.fallback)) : wanted);
+    }
+    m_thinner->setToolTip(tr("Thinner lines, smaller text (%1)")
+                              .arg(m_thinner->shortcut().toString(QKeySequence::NativeText)));
+    m_thicker->setToolTip(tr("Thicker lines, larger text (%1)")
+                              .arg(m_thicker->shortcut().toString(QKeySequence::NativeText)));
+
+    m_listKey = keys.slash;
+    m_emptyHint->setShortcuts(m_titleBar->menuBar(), QKeySequence(Qt::CTRL | m_listKey));
+}
+
 void MainWindow::updateEditState()
 {
     const bool editable = m_view->canEdit();
     for (QAction *action : m_editActions)
         action->setEnabled(editable);
-    m_undo->setEnabled(m_view->edits().canUndo());
-    m_save->setEnabled(m_view->edits().isModified());
+    updateSizeActions();
+    // A text being typed can be dropped with Undo, and is placed before saving.
+    m_undo->setEnabled(m_view->edits().canUndo() || m_view->isTyping());
+    m_save->setEnabled(m_view->edits().isModified() || m_view->isTyping());
     updateTitle();
 }
 
 bool MainWindow::confirmLeave()
 {
-    return !m_view->edits().isModified() || saveEdits(true);
+    return saveEdits(true);
 }
 
 bool MainWindow::saveEdits(bool offerDiscard)
 {
+    m_view->commitText();  // a text still being typed counts as an edit
     if (!m_view->edits().isModified())
         return true;
     const QFileInfo info(m_currentPath);
@@ -505,6 +543,7 @@ void MainWindow::chooseImage()
 
 void MainWindow::copyImage()
 {
+    m_view->commitText();
     QGuiApplication::clipboard()->setImage(m_view->currentImage());
 }
 

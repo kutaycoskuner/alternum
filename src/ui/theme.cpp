@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------------------
 //   author          : Kutay Coskuner
 //   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-//   last update     : 2026-12-15
+//   last update     : 2026-12-18
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // ----------------------------------------------------------------------------------------
@@ -23,6 +23,9 @@ constexpr char kStyleSheet[] = ":/styles/dark.qss";
 constexpr int kSwatchSize = 32;  // px; drawn large, scaled down sharply
 // Qt takes link colours from the palette, not the stylesheet: the accent of dark.qss.
 const QColor kLinkColor(0x06, 0xb4, 0xba);
+const QColor kIconColor(0xeb, 0xf4, 0xf1);  // the stroke colour of the .svg icons
+constexpr qreal kMinDot = 5;   // px of kSwatchSize, the thinnest step
+constexpr qreal kMaxDot = 29;  // px of kSwatchSize, the thickest step
 }  // namespace
 
 namespace theme {
@@ -64,6 +67,19 @@ QIcon colorSwatch(const QColor &color)
     painter.setPen(QPen(QColor(0, 0, 0, 120), 2));  // keeps white visible on white menus
     painter.setBrush(color);
     painter.drawRoundedRect(QRectF(3, 3, kSwatchSize - 6, kSwatchSize - 6), 4, 4);
+    return QIcon(pixmap);
+}
+
+QIcon sizeDot(int step, int steps)
+{
+    QPixmap pixmap(kSwatchSize, kSwatchSize);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(kIconColor);
+    const qreal radius = (kMinDot + (kMaxDot - kMinDot) * step / (steps - 1)) / 2;
+    painter.drawEllipse(QPointF(kSwatchSize / 2.0, kSwatchSize / 2.0), radius, radius);
     return QIcon(pixmap);
 }
 

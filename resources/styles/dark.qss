@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------------------- */
 /*   author          : Kutay Coskuner                                                     */
 /*   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)                                  */
-/*   last update     : 2026-12-16                                                         */
+/*   last update     : 2026-12-18                                                         */
 /*   disclaimer      : Provided as is, without warranty of any kind; use at your own risk. */
 /*                     Check outputs before relying on them.                              */
 /* -------------------------------------------------------------------------------------- */
@@ -100,7 +100,7 @@ QFrame#ShortcutOverlay {
     border-radius: 4px;
 }
 
-#ShortcutOverlay QLabel {
+#ShortcutOverlay QWidget {
     background: transparent;
 }
 
@@ -114,6 +114,26 @@ QFrame#ShortcutOverlay {
     color: #06b4ba;
 }
 
+/* ---------- empty window: the same list, faded ---------- */
+
+#EmptyWindow QLabel {
+    color: #666b6a;
+}
+
+#EmptyWindow QLabel#EmptyHint {
+    color: #8a8f8e;
+}
+
+#EmptyWindow QLabel#ShortcutSection {
+    color: #8a8f8e;
+    font-weight: 600;
+    padding-bottom: 4px;
+}
+
+#EmptyWindow QLabel#ShortcutKey {
+    color: #0b7f84;
+}
+
 /* ---------- about dialog ---------- */
 
 QLabel#AboutName {
@@ -123,8 +143,7 @@ QLabel#AboutName {
 
 QLabel#AboutTagline,
 QLabel#AboutKey,
-QLabel#UpdateStatus,
-QLabel#EmptyHint {
+QLabel#UpdateStatus {
     color: #8a8f8e;
 }
 

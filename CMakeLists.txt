@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------------------
 #   author          : Kutay Coskuner
 #   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-#   last update     : 2026-12-15
+#   last update     : 2026-12-18
 #   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 #                     Check outputs before relying on them.
 # -----------------------------------------------------------------------------------------
@@ -14,13 +14,13 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(alternum
-    VERSION 0.18.4
+    VERSION 0.19.0
     DESCRIPTION "Image viewer"
     HOMEPAGE_URL "https://github.com/kutaycoskuner/alternum"
     LANGUAGES CXX)
 
 # Date of this version, shown in Help > About; change it together with VERSION.
-set(ALTERNUM_UPDATED "2026-12-16")
+set(ALTERNUM_UPDATED "2026-12-18")
 
 # GitHub owner/name; the update check asks this repository for its newest release.
 set(ALTERNUM_REPOSITORY "kutaycoskuner/alternum")
