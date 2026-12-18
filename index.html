@@ -2,7 +2,7 @@
 <!-- ---------------------------------------------------------------------------------------
   author          : Kutay Coskuner
   ai-contributors : Claude Opus 5.5 (claude-opus-5-5)
-  last update     : 2026-12-16
+  last update     : 2026-12-18
   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
                     Check outputs before relying on them.
 ---------------------------------------------------------------------------------------- -->
@@ -14,7 +14,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Alternum: a fast, minimal image viewer</title>
-    <meta name="description" content="Alternum is a fast, minimal image viewer for Windows, macOS and Linux: browse a folder, zoom, rotate, crop, draw and play animated GIFs in a frameless dark window.">
+    <meta name="description" content="Alternum is a fast, minimal image viewer for Windows, macOS and Linux: browse a folder, zoom, rotate, crop, draw, write text and play animated GIFs in a frameless dark window.">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
     <script src="releases.js" defer></script>
@@ -24,7 +24,7 @@
         <img class="logo" src="icon.png" alt="Alternum's icon: an octopus inside a diamond frame" width="128" height="128">
         <h1>Alternum</h1>
         <p class="tagline">A fast, minimal image viewer</p>
-        <p class="intro">Browse a folder, zoom, rotate, crop, draw and play animated GIFs in a frameless dark window. Free and open source.</p>
+        <p class="intro">Browse a folder, zoom, rotate, crop, draw, write text and play animated GIFs in a frameless dark window. Free and open source.</p>
     </header>
 
     <main>
@@ -68,10 +68,12 @@
                 <li>Plays animated GIF and WebP files, with pause</li>
                 <li>Searches the folder's images by name</li>
                 <li>Renames the file in place</li>
-                <li>Draws lines and rectangles in five colours, crops, undoes</li>
+                <li>Draws freehand, straight lines and rectangles and writes text, in five colours and seven thicknesses; crops, undoes</li>
+                <li>Straight lines at any angle, or in 15-degree steps with <kbd>Shift</kbd></li>
                 <li>Saving always asks: as a copy next to the original, or over it</li>
                 <li>Copies the image or its file path</li>
-                <li>Hold <kbd>Ctrl</kbd>+<kbd>/</kbd> to see every shortcut</li>
+                <li>Shows every shortcut on the empty window, or while you hold <kbd>Ctrl</kbd>+<kbd>/</kbd></li>
+                <li>On Windows, shortcuts follow your keyboard layout: the same keys work on Turkish, German or US keyboards</li>
                 <li>Frameless dark window; the top row shows name, resolution and file size</li>
             </ul>
         </section>
@@ -86,10 +88,15 @@
                     <tr><td><kbd>Ctrl</kbd>+<kbd>[</kbd> <kbd>Ctrl</kbd>+<kbd>]</kbd></td><td>Rotate left / right</td></tr>
                     <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Search the folder by name</td></tr>
                     <tr><td><kbd>F2</kbd></td><td>Rename the file</td></tr>
-                    <tr><td><kbd>P</kbd> <kbd>U</kbd> <kbd>C</kbd></td><td>Pen, rectangle, crop</td></tr>
+                    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>U</kbd> <kbd>T</kbd> <kbd>C</kbd></td><td>Pen, line, rectangle, text, crop</td></tr>
+                    <tr><td><kbd>Shift</kbd> while drawing</td><td>Straight pen or line, in 15-degree steps</td></tr>
+                    <tr><td>Click, then <kbd>Ctrl</kbd>+click</td><td>Connect two points with the pen or line</td></tr>
+                    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Thinner / thicker lines, smaller / larger text</td></tr>
                     <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the edits</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>/</kbd> (hold)</td><td>Show every shortcut</td></tr>
                 </tbody>
             </table>
+            <p class="note"><kbd>[</kbd> <kbd>]</kbd> and <kbd>/</kbd> stand for the keys at their place on a US keyboard. On Turkish Q these are <kbd>Ğ</kbd> <kbd>Ü</kbd> and <kbd>.</kbd>; the app shows the ones on yours.</p>
         </section>
     </main>
 
